@@ -1,0 +1,3692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Engineering Geology & Rock Mechanics Toolkit</title>
+    <style>
+        /* ==================== THEME & DESIGN TOKENS ==================== */
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+            --border-light: #e2e8f0;
+            --primary: #1d4ed8;
+            --primary-light: #dbeafe;
+            --primary-text: #1e40af;
+            --emerald: #047857;
+            --emerald-light: #d1fae5;
+            --danger: #b91c1c;
+            --danger-light: #fee2e2;
+            --header-bg: #0f172a;
+            --header-text: #f8fafc;
+            --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+            --radius: 14px;
+            --nav-height: 66px;
+        }
+
+        [data-theme="dark"] {
+            --bg: #020617;
+            --surface: #0f172a;
+            --surface-alt: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --border-light: #1e293b;
+            --primary: #3b82f6;
+            --primary-light: #1e3a8a;
+            --primary-text: #bfdbfe;
+            --emerald: #10b981;
+            --emerald-light: #064e3b;
+            --danger: #ef4444;
+            --danger-light: #7f1d1d;
+            --header-bg: #020617;
+            --header-text: #f8fafc;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            overflow-x: clip;
+            line-height: 1.45;
+            touch-action: manipulation;
+        }
+
+        /* ==================== TOP HEADER & STICKY SUMMARY ==================== */
+        .app-header {
+            background: var(--header-bg);
+            color: var(--header-text);
+            padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .header-row {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 15px;
+            font-weight: 800;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            min-height: 40px;
+            min-width: 40px;
+            padding: 0 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.96);
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .summary-strip {
+            max-width: 900px;
+            margin: 8px auto 0 auto;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            padding: 7px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .strip-metric {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        .strip-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .strip-value {
+            font-size: 18px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .strip-badge {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 14px 12px calc(var(--nav-height) + 28px + env(safe-area-inset-bottom)) 12px;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.18s ease-out;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .card-sub, .muted {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 4px 0 0 0;
+        }
+
+        .formula-pill {
+            display: inline-block;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            color: var(--primary-text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-top: 6px;
+        }
+
+        .result-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* ==================== TOUCH-FRIENDLY CONTROLS ==================== */
+        label.field-label, .field > label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+            gap: 8px;
+        }
+
+        .score-chip {
+            background: var(--emerald-light);
+            color: var(--emerald);
+            font-size: 13px;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .score-chip.neg {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        select, input[type="number"], input[type="text"], textarea {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 12px;
+            font-size: 16px;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface-alt);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        input.direct-highlight {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary-text);
+            font-weight: 700;
+        }
+
+        textarea {
+            min-height: 76px;
+            resize: vertical;
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 44px;
+            background: transparent;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: var(--border);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 26px;
+            width: 26px;
+            border-radius: 50%;
+            background: var(--primary);
+            margin-top: -9px;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .num-box {
+            width: 82px !important;
+            text-align: center;
+            font-weight: 800;
+            color: var(--primary-text) !important;
+            flex-shrink: 0;
+        }
+
+        .note-box {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        [data-theme="dark"] .note-box {
+            background: #451a03;
+            color: #fde68a;
+            border-color: #92400e;
+        }
+
+        .hidden { display: none !important; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        @media (max-width: 520px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .grid-3 { grid-template-columns: 1fr 1fr; }
+        }
+
+        .result-hero {
+            text-align: center;
+            padding: 18px 14px;
+            background: var(--surface);
+            border: 2px solid var(--primary);
+        }
+
+        .hero-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .hero-value {
+            font-size: 46px;
+            font-weight: 900;
+            line-height: 1.1;
+            margin: 6px 0;
+            color: var(--text);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            border: 1px solid var(--border);
+            background: var(--surface-alt);
+            color: var(--text);
+        }
+
+        .cls-exc-poor { background: #7f1d1d; color: #fecaca; border-color: #991b1b; }
+        .cls-ext-poor { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .cls-very-poor { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+        .cls-poor { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+        .cls-fair { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+        .cls-good { background: #ecfccb; color: #3f6212; border-color: #bef264; }
+        .cls-very-good { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+        .cls-ext-good { background: #ccfbf1; color: #115e59; border-color: #5eead4; }
+        .cls-exc-good { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+
+        .stat-box {
+            background: var(--surface-alt);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .stat-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+        .stat-formula { font-size: 11px; font-family: ui-monospace, monospace; color: var(--text-muted); opacity: 0.8; }
+        .stat-val, .stat-value { font-size: 16px; font-weight: 800; color: var(--primary-text); margin-top: 2px; }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            margin-top: 8px;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .info-row strong {
+            text-align: right;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .support-box {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary-text);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .segmented {
+            display: flex;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+
+        .segmented button {
+            flex: 1;
+            min-height: 40px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .segmented button.active {
+            background: var(--surface);
+            color: var(--primary);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn {
+            min-height: 48px;
+            padding: 0 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            transition: transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--primary); color: #ffffff; min-height: 46px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; padding: 0 16px; cursor: pointer; width: 100%; margin-top: 10px; }
+        .btn-emerald { background: var(--emerald); color: #ffffff; }
+        .btn-outline { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+        .btn-sm { min-height: 36px; padding: 0 12px; font-size: 12px; border-radius: 8px; width: auto; }
+        .btn-danger { background: var(--danger-light); color: var(--danger); min-height: 36px; padding: 0 10px; font-size: 12px; width: auto; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; }
+
+        .scale-bar {
+            height: 12px;
+            border-radius: 999px;
+            background: var(--border);
+            overflow: hidden;
+            display: flex;
+            margin-top: 12px;
+        }
+        .scale-ticks {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-family: ui-monospace, monospace;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .log-item {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .log-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .log-meta { font-size: 12px; color: var(--text-muted); }
+        .log-scores { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .log-pill { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); }
+
+        /* ==================== BOTTOM NAVIGATION BAR ==================== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            z-index: 999;
+            touch-action: pan-x;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+        }
+
+        .nav-item {
+            flex: 1 0 68px;
+            min-height: 52px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 2px;
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .nav-item svg { width: 22px; height: 22px; }
+        .nav-item.active { color: var(--primary); }
+
+        .toast {
+            position: fixed;
+            bottom: calc(var(--nav-height) + 16px + env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 100;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; }
+
+        .chart-canvas {
+            width: 100%;
+            display: block;
+            margin: 12px auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            touch-action: none;
+        }
+
+        #gsiCanvas {
+            cursor: crosshair;
+        }
+
+        @media print {
+            .bottom-nav, .header-actions, .no-print, .toast { display: none !important; }
+            .app-header { position: static; background: #fff; color: #000; border-bottom: 2px solid #000; }
+            .summary-strip { background: #f1f5f9; color: #000; border: 1px solid #000; }
+            .strip-label, .strip-value { color: #000; }
+            .container { padding: 10px 0; }
+            .tab-panel { display: block !important; page-break-after: always; }
+            .card { box-shadow: none; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header & Live Sticky Summary Strip -->
+    <header class="app-header">
+        <div class="header-row">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="20" height="20" fill="none" stroke="white" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                </div>
+                <div style="min-width:0;">
+                    <h1 class="brand-title">Rock Mass Classification</h1>
+                    <p class="brand-sub">Q-System, RMR-89 &amp; GSI • Offline Field Tool</p>
+                </div>
+            </div>
+            <div class="header-actions no-print">
+                <button type="button" class="icon-btn" id="themeBtn" aria-label="Theme">☀️</button>
+                <button type="button" class="icon-btn" id="resetBtn" aria-label="Reset" title="Reset">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="summary-strip" id="summaryStrip">
+            <div class="strip-metric">
+                <span class="strip-label" id="stripLabel">Q VALUE</span>
+                <span class="strip-value" id="stripValue">12.50</span>
+            </div>
+            <span class="strip-badge cls-good" id="stripBadge">Good</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ==================== TAB 1: Q-SYSTEM ==================== -->
+        <section id="tab-q" class="tab-panel active">
+            <div class="card result-hero">
+                <div class="hero-label">Calculated Q Value</div>
+                <div class="hero-value" id="qValueDisplay">12.50</div>
+                <div id="qClassBadge" class="badge cls-good">Good</div>
+                <div class="formula-pill">Q = (RQD / J<sub>n</sub>) × (J<sub>r</sub> / J<sub>a</sub>) × (J<sub>w</sub> / SRF)</div>
+
+                <div class="scale-bar">
+                    <div style="width:16.6%;background:#7f1d1d;"></div>
+                    <div style="width:16.6%;background:#ef4444;"></div>
+                    <div style="width:16.6%;background:#f97316;"></div>
+                    <div style="width:16.6%;background:#f59e0b;"></div>
+                    <div style="width:16.6%;background:#84cc16;"></div>
+                    <div style="width:17%;background:#059669;"></div>
+                </div>
+                <div class="scale-ticks">
+                    <span>0.001</span><span>0.01</span><span>0.1</span><span>1</span><span>4</span><span>10</span><span>40</span><span>1000</span>
+                </div>
+
+                <div class="grid-3" style="margin-top:14px;">
+                    <div class="stat-box">
+                        <div class="stat-label">Block Size</div>
+                        <div class="stat-formula">RQD / J<sub>n</sub></div>
+                        <div class="stat-val" id="qRatioBlock">18.75</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Shear Str.</div>
+                        <div class="stat-formula">J<sub>r</sub> / J<sub>a</sub></div>
+                        <div class="stat-val" id="qRatioShear">2.00</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Active Stress</div>
+                        <div class="stat-formula">J<sub>w</sub> / SRF</div>
+                        <div class="stat-val" id="qRatioStress">1.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="qRqdInput">
+                    <span>RQD <span style="font-weight:400;color:var(--text-muted);">(%)</span></span>
+                    <span class="score-chip" id="qRqdEffChip">Eff: 75</span>
+                </label>
+                <div class="range-row">
+                    <input type="range" id="qRqdSlider" min="0" max="100" value="75" oninput="syncRqd('slider')">
+                    <input type="number" id="qRqdInput" class="num-box" min="0" max="100" value="75" oninput="syncRqd('num')">
+                </div>
+                <div id="qRqdNote" class="note-box hidden">
+                    Barton (1974) convention: RQD &lt; 10 uses nominal minimum value of 10 in formula.
+                </div>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="qJn">J<sub>n</sub> — Joint Set Number</label>
+                <select id="qJn" onchange="calcQ()"></select>
+                <p class="muted">Note: For intersections use 3×J<sub>n</sub>, for portals use 2×J<sub>n</sub>.</p>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="qJr">J<sub>r</sub> — Joint Roughness Number</label>
+                <select id="qJr" onchange="calcQ()"></select>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="qJa">J<sub>a</sub> — Joint Alteration Number</label>
+                <select id="qJa" onchange="calcQ()"></select>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="qJw">J<sub>w</sub> — Joint Water Reduction Factor</label>
+                <select id="qJw" onchange="calcQ()"></select>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="qSrf">SRF — Stress Reduction Factor (Barton 1974 / Grimstad 1993)</label>
+                <select id="qSrf" onchange="calcQ()"></select>
+                <p class="muted">Categories: (A) Weakness Zones • (B) Competent Rock Stress • (C) Squeezing Rock • (D) Swelling Rock</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Excavation Geometry &amp; Support (Grimstad &amp; Barton, 1993)</h3>
+                        <p class="card-sub">Equivalent dimension (D<sub>e</sub>) &amp; estimated bolt length (L)</p>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label class="field-label" for="qSpan" style="font-size:13px;">Span / Height (m)</label>
+                        <input type="number" id="qSpan" min="0.5" step="0.5" value="10" oninput="calcQ()">
+                    </div>
+                    <div>
+                        <label class="field-label" for="qEsr" style="font-size:13px;">ESR (Excavation Support Ratio)</label>
+                        <select id="qEsr" onchange="calcQ()"></select>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <span>Equivalent Dimension (D<sub>e</sub> = Span / ESR)</span>
+                    <strong id="qDeVal">6.25 m</strong>
+                </div>
+                <div class="info-row">
+                    <span>Estimated Bolt Length (L = 2 + 0.15·D<sub>e</sub>)</span>
+                    <strong id="qBoltLenVal">2.94 m</strong>
+                </div>
+                <div class="support-box">
+                    <strong id="qSupportCatTitle" style="display:block;margin-bottom:3px;">Estimated Support Category:</strong>
+                    <span id="qSupportText">—</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: RMR-89 ==================== -->
+        <section id="tab-rmr" class="tab-panel">
+            <div class="card result-hero" style="border-color: var(--emerald);">
+                <div class="hero-label">Total RMR-89 Score (Adjusted)</div>
+                <div class="hero-value" id="rmrTotalDisplay">62</div>
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">
+                    <span>Basic RMR (R1–R5):</span>
+                    <strong id="rmrBasicDisplay" style="color:var(--text);">64</strong>
+                </div>
+                <div id="rmrClassBadge" class="badge cls-good">Class II — Good Rock</div>
+
+                <div class="scale-bar">
+                    <div id="rmrProgressBar" style="width:62%;background:#059669;transition:width 0.25s;"></div>
+                </div>
+                <div class="scale-ticks">
+                    <span>0</span><span>20 (V)</span><span>40 (IV)</span><span>60 (III)</span><span>80 (II)</span><span>100 (I)</span>
+                </div>
+
+                <div class="info-row" style="margin-top:14px;">
+                    <span>Average Stand-up Time</span>
+                    <strong id="rmrStandupVal">1 yr (10 m span)</strong>
+                </div>
+                <div class="info-row">
+                    <span>Cohesion (c)</span>
+                    <strong id="rmrCohesionVal">300 – 400 kPa</strong>
+                </div>
+                <div class="info-row">
+                    <span>Friction Angle (φ)</span>
+                    <strong id="rmrFrictionVal">35° – 45°</strong>
+                </div>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="rmrR1">
+                    <span>R1 — Strength of Intact Rock (UCS)</span>
+                    <span class="score-chip" id="rmrR1Score">7</span>
+                </label>
+                <select id="rmrR1" onchange="calcRMR()"></select>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="rmrR2">
+                    <span>R2 — Rock Quality Designation (RQD)</span>
+                    <span class="score-chip" id="rmrR2Score">17</span>
+                </label>
+                <select id="rmrR2" onchange="calcRMR()"></select>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="rmrR3">
+                    <span>R3 — Discontinuity Spacing</span>
+                    <span class="score-chip" id="rmrR3Score">10</span>
+                </label>
+                <select id="rmrR3" onchange="calcRMR()"></select>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span style="font-size:14px;font-weight:700;">R4 — Condition of Discontinuities</span>
+                    <span class="score-chip" id="rmrR4Score">20</span>
+                </div>
+
+                <div class="segmented">
+                    <button type="button" id="r4ModeQuick" onclick="setR4Mode('quick')">Quick Combined</button>
+                    <button type="button" id="r4ModeDetail" class="active" onclick="setR4Mode('detail')">Detailed (5 Sub-params)</button>
+                </div>
+
+                <div id="r4QuickPanel" class="hidden">
+                    <select id="rmrR4Quick" onchange="calcRMR()"></select>
+                </div>
+
+                <div id="r4DetailPanel" class="grid-2">
+                    <div>
+                        <label class="field-label" for="rmrR4a" style="font-size:12px;">Persistence</label>
+                        <select id="rmrR4a" onchange="calcRMR()"></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="rmrR4b" style="font-size:12px;">Aperture</label>
+                        <select id="rmrR4b" onchange="calcRMR()"></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="rmrR4c" style="font-size:12px;">Roughness</label>
+                        <select id="rmrR4c" onchange="calcRMR()"></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="rmrR4d" style="font-size:12px;">Infilling</label>
+                        <select id="rmrR4d" onchange="calcRMR()"></select>
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <label class="field-label" for="rmrR4e" style="font-size:12px;">Weathering</label>
+                        <select id="rmrR4e" onchange="calcRMR()"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <label class="field-label" for="rmrR5">
+                    <span>R5 — Groundwater Condition</span>
+                    <span class="score-chip" id="rmrR5Score">10</span>
+                </label>
+                <select id="rmrR5" onchange="calcRMR()"></select>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <span style="font-size:14px;font-weight:700;">R6 — Orientation Adjustment</span>
+                    <span class="score-chip neg" id="rmrR6Score">-2</span>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <label class="field-label" for="rmrAppType" style="font-size:12px;">Structure Type</label>
+                        <select id="rmrAppType" onchange="updateR6Options(); calcRMR();">
+                            <option value="tunnel">Tunnel</option>
+                            <option value="foundation">Foundation</option>
+                            <option value="slope">Slope</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="rmrR6" style="font-size:12px;">Orientation Favorability</label>
+                        <select id="rmrR6" onchange="calcRMR()"></select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: GSI (GEOLOGICAL STRENGTH INDEX) ==================== -->
+        <section id="tab-gsi" class="tab-panel">
+            <!-- Hero Result Card -->
+            <div class="card result-hero" style="border-color: #6366f1;">
+                <div class="hero-label">Geological Strength Index (GSI)</div>
+                <div class="hero-value" id="gsiValueDisplay">55</div>
+                <div id="gsiClassBadge" class="badge cls-fair">Fair</div>
+                <div class="formula-pill" id="gsiModePill">Marinos &amp; Hoek (2000)</div>
+
+                <div class="scale-bar">
+                    <div id="gsiProgressBar" style="width:55%;background:#d97706;transition:width 0.25s;"></div>
+                </div>
+                <div class="scale-ticks">
+                    <span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
+                </div>
+
+                <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" id="syncGsiToRoclabBtn" style="margin-top:0; flex:1;" onclick="applyGsiToRocLab(false)">
+                        ⚡ <span>Apply GSI to RocLab / Hoek-Brown</span>
+                    </button>
+                    <button type="button" class="btn btn-outline" style="width:auto; flex:0 0 auto; min-height:46px; padding:0 14px;" onclick="applyGsiToRocLab(true)">
+                        RocLab →
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3-Mode Segmented Control -->
+            <div class="card">
+                <div class="segmented" style="margin-bottom:0;">
+                    <button type="button" id="gsiModeChartBtn" class="active" onclick="setGsiMode('chart')">Chart</button>
+                    <button type="button" id="gsiModeQuantBtn" onclick="setGsiMode('quant')">Hoek 2013</button>
+                    <button type="button" id="gsiModeCorrBtn" onclick="setGsiMode('corr')">Correlations</button>
+                </div>
+            </div>
+
+            <!-- MODE 1: Interactive Marinos & Hoek (2000) Chart -->
+            <div id="gsiPanelChart" class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Interactive Marinos &amp; Hoek (2000) GSI Chart</h3>
+                        <p class="card-sub">Click/tap anywhere on the chart or use dropdowns to set GSI value</p>
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom:10px;">
+                    <div>
+                        <label class="field-label" for="gsiStructure" style="font-size:12px;">Structure</label>
+                        <select id="gsiStructure" onchange="onGsiDropdownChange()">
+                            <option value="0">Intact or Massive</option>
+                            <option value="1">Blocky</option>
+                            <option value="2" selected>Very Blocky</option>
+                            <option value="3">Blocky/Disturbed/Seamy</option>
+                            <option value="4">Disintegrated</option>
+                            <option value="5">Laminated/Sheared</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="gsiSurface" style="font-size:12px;">Surface Conditions</label>
+                        <select id="gsiSurface" onchange="onGsiDropdownChange()">
+                            <option value="0">Very Good</option>
+                            <option value="1" selected>Good</option>
+                            <option value="2">Fair</option>
+                            <option value="3">Poor</option>
+                            <option value="4">Very Poor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <canvas id="gsiCanvas" class="chart-canvas" width="840" height="540" style="max-width:840px;"></canvas>
+                <p class="muted">Tip: Click or drag directly on the chart to update GSI instantaneously.</p>
+            </div>
+
+            <!-- MODE 2: Hoek et al. (2013) Quantitative -->
+            <div id="gsiPanelQuant" class="card hidden">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Hoek et al. (2013) Quantitative GSI</h3>
+                        <p class="card-sub">GSI = 1.5 · JCond<sub>89</sub> + RQD / 2</p>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:14px;">
+                    <label class="field-label" for="gsiJcondInput">
+                        <span>JCond<sub>89</sub> — Joint Condition Rating (0–30)</span>
+                        <span class="score-chip" id="gsiJcondChip">20</span>
+                    </label>
+                    <div class="range-row">
+                        <input type="range" id="gsiJcondSlider" min="0" max="30" step="1" value="20" oninput="syncGsiQuant('jcond', 'slider')">
+                        <input type="number" id="gsiJcondInput" class="num-box" min="0" max="30" step="1" value="20" oninput="syncGsiQuant('jcond', 'num')">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="field-label" for="gsiRqdInput">
+                        <span>RQD — Rock Quality Designation (%)</span>
+                        <span class="score-chip" id="gsiRqdChip">50</span>
+                    </label>
+                    <div class="range-row">
+                        <input type="range" id="gsiRqdSlider" min="0" max="100" step="1" value="50" oninput="syncGsiQuant('rqd', 'slider')">
+                        <input type="number" id="gsiRqdInput" class="num-box" min="0" max="100" step="1" value="50" oninput="syncGsiQuant('rqd', 'num')">
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="pullRqdFromQ()">
+                        ↺ Pull RQD from Q-System Tab
+                    </button>
+                </div>
+
+                <div class="info-row" style="margin-top:14px;">
+                    <span>1.5 × JCond<sub>89</sub> + RQD / 2</span>
+                    <strong id="gsiQuantOut">55</strong>
+                </div>
+            </div>
+
+            <!-- MODE 3: Correlations from Active RMR-89 & Q-System -->
+            <div id="gsiPanelCorr" class="card hidden">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Estimate GSI from Active RMR-89 &amp; Q-System</h3>
+                        <p class="card-sub">Live correlation from active tabs</p>
+                    </div>
+                </div>
+
+                <div class="info-row" style="margin-top:8px;">
+                    <div>
+                        <strong>RMR-89</strong>
+                        <div class="muted">GSI ≈ RMR<sub>89</sub> − 5 (RMR &gt; 23)</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <strong id="gsiFromRmrVal" style="font-size:20px;color:var(--emerald);">57</strong>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="adoptGsiFromRmr()">Apply</button>
+                    </div>
+                </div>
+
+                <div class="info-row">
+                    <div>
+                        <strong>Q-System</strong>
+                        <div class="muted">GSI = 9·ln(Q) + 44 − 5</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <strong id="gsiFromQVal" style="font-size:20px;color:var(--primary);">62</strong>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="adoptGsiFromQ()">Apply</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Hoek-Brown Preview & Description -->
+            <div class="card">
+                <h3 class="card-title">Live Hoek-Brown Preview &amp; Rock Mass Description</h3>
+                <p class="muted" id="gsiRockDesc">—</p>
+                <div class="grid-3" style="margin-top:12px;">
+                    <div class="stat-box">
+                        <div class="stat-label">m<sub>b</sub></div>
+                        <div class="stat-val" id="gsiHbMb">—</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">s</div>
+                        <div class="stat-val" id="gsiHbS">—</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">a</div>
+                        <div class="stat-val" id="gsiHbA">—</div>
+                    </div>
+                </div>
+                <p class="muted" style="margin-top:8px;">Calculated using σci, mi, and D from the RocLab tab.</p>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: CORRELATION ==================== -->
+        <section id="tab-corr" class="tab-panel">
+            <div class="card">
+                <h2 class="card-title">Live Correlation from Active Tabs</h2>
+                <p class="card-sub">Live conversions from active Q-System, RMR-89, and GSI tabs</p>
+                <div class="grid-3" style="margin-top:12px;">
+                    <div class="stat-box" style="padding:12px;">
+                        <div class="stat-label">Bieniawski (1989)</div>
+                        <div class="stat-formula">RMR = 9·ln(Q) + 44</div>
+                        <div class="stat-val" id="corrLiveBien" style="font-size:24px;margin-top:6px;">67</div>
+                    </div>
+                    <div class="stat-box" style="padding:12px;">
+                        <div class="stat-label">Barton (1995)</div>
+                        <div class="stat-formula">RMR = 15·ln(Q) + 50</div>
+                        <div class="stat-val" id="corrLiveBarton" style="font-size:24px;margin-top:6px;color:var(--emerald);">88</div>
+                    </div>
+                    <div class="stat-box" style="padding:12px;">
+                        <div class="stat-label">Hoek et al. (1995)</div>
+                        <div class="stat-formula">GSI = 9·ln(Q') + 44</div>
+                        <div class="stat-val" id="corrLiveGsiFromQ" style="font-size:24px;margin-top:6px;color:#6366f1;">67</div>
+                    </div>
+                </div>
+                <div class="info-row" style="margin-top:10px;">
+                    <span><strong>Active RMR-89 → GSI</strong> <span class="muted">(RMR<sub>89</sub> − 5, RMR &gt; 23)</span></span>
+                    <strong id="corrLiveGsiFromRmr">57</strong>
+                </div>
+                <div class="info-row">
+                    <span><strong>Active GSI → RMR<sub>89</sub> &amp; Q'</strong> <span class="muted">(GSI + 5 | exp((GSI−44)/9))</span></span>
+                    <strong id="corrLiveFromGsi">RMR 60 | Q' 3.39</strong>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Quick Converter: Q → RMR &amp; GSI</h3>
+                <div style="margin-top:10px;">
+                    <label class="field-label" for="convQInput" style="font-size:13px;">Q Value (Q &gt; 0)</label>
+                    <input type="number" id="convQInput" min="0.001" step="0.1" value="5" oninput="convertQtoRMR()">
+                </div>
+                <div id="convQError" class="note-box hidden">
+                    Please enter a valid Q value greater than 0.
+                </div>
+                <div class="info-row">
+                    <span>RMR = 9·ln(Q) + 44</span>
+                    <strong id="convQOutBien">58</strong>
+                </div>
+                <div class="info-row">
+                    <span>RMR = 15·ln(Q) + 50</span>
+                    <strong id="convQOutBarton">74</strong>
+                </div>
+                <div class="info-row">
+                    <span>GSI ≈ 9·ln(Q) + 44 − 5</span>
+                    <strong id="convQOutGsi">53</strong>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Quick Converter: RMR → Q &amp; GSI</h3>
+                <div style="margin-top:10px;">
+                    <label class="field-label" for="convRmrInput" style="font-size:13px;">RMR Value (0 – 100)</label>
+                    <input type="number" id="convRmrInput" min="0" max="100" step="1" value="60" oninput="convertRMRtoQ()">
+                </div>
+                <div class="info-row">
+                    <span>Q = exp((RMR − 44) / 9)</span>
+                    <strong id="convRmrOutBien">5.92</strong>
+                </div>
+                <div class="info-row">
+                    <span>Q = exp((RMR − 50) / 15)</span>
+                    <strong id="convRmrOutBarton">1.95</strong>
+                </div>
+                <div class="info-row">
+                    <span>GSI = RMR<sub>89</sub> − 5 (RMR &gt; 23)</span>
+                    <strong id="convRmrOutGsi">55</strong>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Quick Converter: GSI → RMR &amp; Q'</h3>
+                <div style="margin-top:10px;">
+                    <label class="field-label" for="convGsiInput" style="font-size:13px;">GSI Value (0 – 100)</label>
+                    <input type="number" id="convGsiInput" min="0" max="100" step="1" value="55" oninput="convertGSItoOthers()">
+                </div>
+                <div class="info-row">
+                    <span>RMR<sub>89</sub> ≈ GSI + 5</span>
+                    <strong id="convGsiOutRmr">60</strong>
+                </div>
+                <div class="info-row">
+                    <span>Q' = exp((GSI − 44) / 9)</span>
+                    <strong id="convGsiOutQp">3.39</strong>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Correlation Formula Reference</h3>
+                <div class="formula-pill" style="display:block;">RMR<sub>89</sub> = 9·ln(Q) + 44 &nbsp;|&nbsp; Bieniawski (1989)</div>
+                <div class="formula-pill" style="display:block;">RMR = 15·ln(Q) + 50 &nbsp;|&nbsp; Barton (1995)</div>
+                <div class="formula-pill" style="display:block;">GSI = RMR<sub>89</sub> − 5 (RMR &gt; 23, dry, R6=0) &nbsp;|&nbsp; Hoek &amp; Brown (1997)</div>
+                <div class="formula-pill" style="display:block;">GSI = 9·ln(Q') + 44, &nbsp; Q' = (RQD/J<sub>n</sub>)·(J<sub>r</sub>/J<sub>a</sub>) &nbsp;|&nbsp; Hoek et al. (1995)</div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: FIELD LOG & EXPORT ==================== -->
+        <section id="tab-log" class="tab-panel">
+            <div class="card">
+                <h2 class="card-title">Create Field Log Entry</h2>
+                <p class="card-sub">Save current Q, RMR, and GSI results offline on your device</p>
+
+                <div style="margin-top:12px;display:grid;gap:10px;">
+                    <div>
+                        <label class="field-label" for="logProject" style="font-size:13px;">Project / Site Name</label>
+                        <input type="text" id="logProject" placeholder="e.g. Tunnel-1 East Portal">
+                    </div>
+                    <div class="grid-2">
+                        <div>
+                            <label class="field-label" for="logChainage" style="font-size:13px;">Chainage / Station</label>
+                            <input type="text" id="logChainage" placeholder="e.g. Ch 1+240">
+                        </div>
+                        <div>
+                            <label class="field-label" for="logRockUnit" style="font-size:13px;">Rock Unit</label>
+                            <input type="text" id="logRockUnit" placeholder="e.g. Limestone / Andesite">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label" for="logNotes" style="font-size:13px;">Notes</label>
+                        <textarea id="logNotes" placeholder="Water inflow, fault zone, observations..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" id="saveLogBtn" style="margin-top:0;" type="button">
+                        💾 <span>Save to Field Log</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="grid-2">
+                    <button class="btn btn-emerald" id="exportCsvBtn" type="button">
+                        📥 <span>Export CSV</span>
+                    </button>
+                    <button class="btn btn-outline" id="copySummaryBtn" type="button">
+                        📋 <span>Copy Summary</span>
+                    </button>
+                </div>
+                <button class="btn btn-outline" id="printBtn" style="margin-top:8px;" type="button">
+                    🖨️ <span>Print / PDF</span>
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><span>Saved Records</span> (<span id="logCount">0</span>)</h3>
+                    <button class="btn-danger" id="clearLogsBtn" type="button">Clear All</button>
+                </div>
+                <div id="logListContainer"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: JOINTS / STEREONET ==================== -->
+        <section id="tab-disc" class="tab-panel">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Discontinuity, Stereonet &amp; Kinematic Analysis</h2><span class="badge">J1–J6</span></div>
+                <p class="muted">Enter dip direction and dip. Lower-hemisphere equal-area stereonet displays each joint plane as a great circle and its pole as a labelled point. Leave unused sets blank.</p>
+                <div class="grid-2" style="margin-top:10px;">
+                    <div class="field"><label>Face dip direction (°)</label><input id="slDipDir" type="number" value="090" min="0" max="360" oninput="calcKinematic()"></div>
+                    <div class="field"><label>Face dip (°)</label><input id="slDip" type="number" value="70" min="0" max="90" oninput="calcKinematic()"></div>
+                    <div class="field"><label>Joint friction angle φ (°)</label><input id="jPhi" type="number" value="30" min="0" max="60" oninput="calcKinematic()"></div>
+                    <div class="field"><label>Angular tolerance (°)</label><input id="kTol" type="number" value="20" min="0" max="45" oninput="calcKinematic()"></div>
+                </div>
+                <div id="jointSetInputs"></div>
+                <div class="result-box"><h3 style="margin:0 0 8px 0;">Kinematic / SWedge-style screening</h3><div id="kinResults">Enter joint set data.</div><div id="kinSummary" class="result-box"></div></div>
+                <canvas id="stereoCanvas" class="chart-canvas" width="760" height="600" style="max-width:760px;"></canvas>
+                <p class="muted">Great circles = joint planes; filled dots = poles. This is a stereonet and kinematic screening tool, not a full 3D SWedge/Unwedge solver.</p>
+            </div>
+            <div class="card">
+                <h3 class="card-title">Discontinuity Field Description</h3>
+                <div class="grid-2" style="margin-top:10px;">
+                    <div class="field"><label>Persistence / continuity</label><select id="dPersistence"><option>Very low (&lt;1 m)</option><option selected>Low (1–3 m)</option><option>Medium (3–10 m)</option><option>High (10–20 m)</option><option>Very high (&gt;20 m)</option></select></div>
+                    <div class="field"><label>Aperture</label><select id="dAperture"><option>Closed</option><option selected>Very tight (&lt;0.1 mm)</option><option>Partly open (0.1–1 mm)</option><option>Moderately open (1–5 mm)</option><option>Wide (&gt;5 mm)</option></select></div>
+                    <div class="field"><label>Roughness</label><select id="dRough"><option>Very rough</option><option selected>Rough</option><option>Slightly rough</option><option>Smooth</option><option>Slickensided</option></select></div>
+                    <div class="field"><label>Infilling</label><select id="dFill"><option>None</option><option selected>Hard filling &lt;5 mm</option><option>Hard filling &gt;5 mm</option><option>Soft filling &lt;5 mm</option><option>Soft filling &gt;5 mm</option></select></div>
+                    <div class="field"><label>Weathering</label><select id="dWeather"><option>Unweathered</option><option selected>Slightly weathered</option><option>Moderately weathered</option><option>Highly weathered</option><option>Completely weathered</option></select></div>
+                    <div class="field"><label>Groundwater condition</label><select id="dWater"><option>Dry</option><option selected>Damp</option><option>Wet</option><option>Dripping</option><option>Flowing</option></select></div>
+                </div>
+                <button class="btn-primary" onclick="copyDiscontinuity()">Copy discontinuity log</button>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 7: ROCLAB / HOEK-BROWN ==================== -->
+        <section id="tab-rocklab" class="tab-panel">
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">Hoek-Brown / RocLab-style Calculator</h2><span class="badge">2002 criterion</span></div>
+                <p class="muted">Generalized Hoek-Brown parameters for an isotropic rock mass. Inputs must represent the rock mass and intact rock consistently.</p>
+                <div class="grid-2" style="margin-top:10px;">
+                    <div class="field"><label>Intact UCS σci (MPa)</label><input id="hbUcs" type="number" value="30" min="0.01" step="0.1" oninput="calcHoekBrown()"></div>
+                    <div class="field"><label>Intact mi</label><input id="hbMi" type="number" value="10" min="0.1" step="0.1" oninput="calcHoekBrown()"></div>
+                    <div class="field"><label>GSI</label><input id="hbGsi" type="number" value="55" min="0" max="100" oninput="calcHoekBrown()"></div>
+                    <div class="field"><label>Disturbance factor D</label><input id="hbD" type="number" value="0.5" min="0" max="1" step="0.05" oninput="calcHoekBrown()"></div>
+                    <div class="field"><label>Poisson's ratio ν</label><input id="hbNu" type="number" value="0.25" min="0" max="0.49" step="0.01" oninput="calcHoekBrown()"></div>
+                    <div class="field"><label>σ3 max for equivalent MC (MPa)</label><input id="hbS3" type="number" value="2" min="0.01" step="0.1" oninput="calcHoekBrown()"></div>
+                </div>
+                <div class="grid-3" id="hbResults" style="margin-top:12px;"></div>
+                <canvas id="hbCanvas" class="chart-canvas" width="640" height="390" style="max-width:640px;"></canvas>
+                <p class="muted">Equivalent Mohr-Coulomb c and φ depend on the selected confinement range. Verify against laboratory triaxial tests.</p>
+            </div>
+            <div class="card">
+                <h3 class="card-title">Laboratory &amp; Rock Mechanics Inputs</h3>
+                <div class="grid-2" style="margin-top:10px;">
+                    <div class="field"><label>Young's modulus E (GPa)</label><input id="labE" type="number" value="5" min="0.001" step="0.1" oninput="calcLab()"></div>
+                    <div class="field"><label>Poisson's ratio ν</label><input id="labNu" type="number" value="0.25" min="0" max="0.49" step="0.01" oninput="calcLab()"></div>
+                    <div class="field"><label>Axial stress σ (MPa)</label><input id="labStress" type="number" value="10" min="0" step="0.1" oninput="calcLab()"></div>
+                    <div class="field"><label>Specimen diameter (mm)</label><input id="labDia" type="number" value="54" min="1" step="1" oninput="calcLab()"></div>
+                    <div class="field"><label>Specimen length (mm)</label><input id="labLen" type="number" value="100" min="1" oninput="calcLab()"></div>
+                </div>
+                <div id="labResults" class="result-box"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 8: SUPPORT & STRESS DASHBOARD ==================== -->
+        <section id="tab-support" class="tab-panel">
+            <!-- Stress Input Mode & Bidirectional Controls -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Tunnel Support &amp; In-Situ Stress Dashboard</h2>
+                        <p class="card-sub">Bidirectional σv / σh input, Q–De support chart &amp; stress profile</p>
+                    </div>
+                    <span class="badge">Preliminary</span>
+                </div>
+
+                <!-- Mode Toggle -->
+                <div class="segmented" style="margin-top:10px;">
+                    <button id="stressModeOverburden" class="active" onclick="setStressMode('overburden')">
+                        1. Overburden (H, γ, K → σv, σh)
+                    </button>
+                    <button id="stressModeDirect" onclick="setStressMode('direct')">
+                        2. Direct Input (σv, σh → K, H)
+                    </button>
+                </div>
+
+                <!-- Always-visible Direct σv & σh Stress Inputs -->
+                <div class="grid-2" style="margin-bottom:10px;">
+                    <div class="field">
+                        <label for="spSigmaV">Vertical stress σ<sub>v</sub> (MPa) <span class="score-chip" id="svChip">Calc</span></label>
+                        <input id="spSigmaV" type="number" value="4.05" min="0" step="0.05" oninput="onDirectStressInput()">
+                    </div>
+                    <div class="field">
+                        <label for="spSigmaH">Horizontal stress σ<sub>h</sub> (MPa) <span class="score-chip" id="shChip">Calc</span></label>
+                        <input id="spSigmaH" type="number" value="4.86" min="0" step="0.05" oninput="onDirectStressInput()">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="field"><label>Overburden H (m)</label><input id="spOver" type="number" value="150" min="0" step="1" oninput="onOverburdenInput()"></div>
+                    <div class="field"><label>Unit weight γ (kN/m³)</label><input id="spGamma" type="number" value="27" min="1" step="0.1" oninput="onOverburdenInput()"></div>
+                    <div class="field"><label>Stress ratio K = σ<sub>h</sub>/σ<sub>v</sub></label><input id="spK" type="number" value="1.20" min="0" step="0.05" oninput="onOverburdenInput()"></div>
+                    <div class="field"><label>Tunnel span (m)</label><input id="spSpan" type="number" value="6.1" min="0.1" step="0.1" oninput="calcSupport()"></div>
+                    <div class="field"><label>Shotcrete thickness (mm)</label><input id="spShot" type="number" value="150" min="0" step="10" oninput="calcSupport()"></div>
+                    <div class="field"><label>Shotcrete design strength f<sub>c</sub> (MPa)</label><input id="spFc" type="number" value="25" min="0.1" step="1" oninput="calcSupport()"></div>
+                    <div class="field"><label>Bolt length L (m)</label><input id="spBoltL" type="number" value="4" min="0" step="0.1" oninput="calcSupport()"></div>
+                    <div class="field"><label>Bolt spacing S (m)</label><input id="spBoltS" type="number" value="1.5" min="0.1" step="0.1" oninput="calcSupport()"></div>
+                    <div class="field"><label>Allowable bolt load (kN)</label><input id="spBoltCap" type="number" value="100" min="0" step="1" oninput="calcSupport()"></div>
+                    <div class="field"><label>Convergence (mm)</label><input id="spConv" type="number" value="20" min="0" step="1" oninput="calcSupport()"></div>
+                    <div class="field"><label>Q value (synced with Q-System)</label><input id="spQ" type="number" value="12.5" min="0.001" step="0.01" oninput="calcSupport()"></div>
+                    <div class="field">
+                        <label>ESR (Excavation Support Ratio)</label>
+                        <select id="spESR" onchange="calcSupport()">
+                            <option value="5">5.0 Temporary mine opening</option>
+                            <option value="1.6" selected>1.6 Water tunnel / permanent mine</option>
+                            <option value="1.3">1.3 Storage / minor tunnel</option>
+                            <option value="1">1.0 Major tunnel / powerhouse</option>
+                            <option value="0.8">0.8 Critical underground facility</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- In-situ Stress Summary Card (SRF Stress Check) -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">In-Situ Stress Summary &amp; SRF Stress Check</h3>
+                    <span class="badge" id="stressRegimeBadge">Normal (K = 1.20)</span>
+                </div>
+                <div class="grid-3" id="stressSummaryGrid"></div>
+            </div>
+
+            <!-- Support Key Metrics & Q-ESR Interpretation -->
+            <div class="card">
+                <h3 class="card-title" style="margin-bottom:10px;">Support Capacity &amp; Geometry Metrics</h3>
+                <div class="grid-3" id="supportResults"></div>
+                <div class="result-box" id="esrResults"></div>
+            </div>
+
+            <!-- Chart 1: Q vs De Support Chart (Grimstad & Barton, 1993 style) -->
+            <div class="card">
+                <h3 class="card-title">NGI / Grimstad &amp; Barton (1993/2015) — Q-System Support Chart</h3>
+                <p class="muted">Rock mass quality Q (log scale, 0.001–1000) vs Equivalent Dimension D<sub>e</sub> = Span/ESR (1–100 m) with Bolt Length (ESR = 1) on right axis</p>
+                <canvas id="qDeCanvas" class="chart-canvas" width="900" height="580" style="max-width:900px;"></canvas>
+                <!-- Official Reinforcement Categories 1–8 Legend -->
+                <div class="result-box" style="margin-top:10px;">
+                    <div style="font-weight:800;font-size:13px;margin-bottom:6px;">REINFORCEMENT CATEGORIES (NGI / Grimstad &amp; Barton, 1993/2015)</div>
+                    <div class="grid-2" style="font-size:12px;gap:6px 14px;">
+                        <div><b>1)</b> Unsupported</div>
+                        <div><b>5)</b> Fibre reinforced shotcrete &amp; bolting, 9–12 cm, <b>Sfr (E700) + B</b></div>
+                        <div><b>2)</b> Spot bolting, <b>sb</b></div>
+                        <div><b>6)</b> Fibre reinforced shotcrete &amp; bolting, 12–15 cm, <b>Sfr (E700) + B</b></div>
+                        <div><b>3)</b> Systematic bolting + unreinforced or fibre reinforced shotcrete (5–6 cm*), <b>Sfr/B+S</b></div>
+                        <div><b>7)</b> Fibre reinforced shotcrete &gt; 15 cm + reinforced ribs of shotcrete &amp; bolting, <b>Sfr (E1000) + RRS + B</b></div>
+                        <div><b>4)</b> Fibre reinforced shotcrete &amp; bolting, 6–9 cm, <b>Sfr + B</b></div>
+                        <div><b>8)</b> Cast concrete lining, <b>CCA</b> or <b>Sfr (E1000) + RRS + B</b></div>
+                    </div>
+                    <div class="muted" style="margin-top:8px;font-size:11px;line-height:1.45;">
+                        • Bolts are 20 or 25 mm in diameter. &nbsp;• <b>E</b> = Energy absorption in fibre reinforced shotcrete at 25 mm bending during plate testing (<b>E700 = 700 J</b>, <b>E1000 = 1000 J</b>).<br>
+                        • <b>RRS</b> = Reinforced Ribs of Shotcrete (e.g., <i>D45/6 c/c 1.7</i>: 6 reinforcement bars in double layer, 45 cm thick rib, c/c spacing 1.7 m). &nbsp;• *) Up to 10 cm in large spans.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 2: Support & Stress Dashboard Graph -->
+            <div class="card">
+                <h3 class="card-title">Support &amp; Stress Dashboard Graph</h3>
+                <p class="muted">Bolt load vs tributary demand, Shotcrete index gauge &amp; σ<sub>v</sub> vs σ<sub>h</sub> stress profile</p>
+                <canvas id="supportCanvas" class="chart-canvas" width="760" height="480" style="max-width:760px;"></canvas>
+                <p class="muted">Simple stress estimate (σv = γH/1000; σh = K·σv) or direct input. Bolt capacity per tributary area is a screening index only.</p>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">Support Comparison</h3>
+                <div class="grid-2" style="margin-top:8px;">
+                    <div class="field"><label>Existing support note</label><input id="supExisting" value="150 mm shotcrete + bolts"></div>
+                    <div class="field"><label>Proposed support note</label><input id="supProposed" value="200 mm shotcrete + bolts + ribs"></div>
+                </div>
+                <button class="btn-primary" onclick="compareSupport()">Generate comparison</button>
+                <div id="supportCompare" class="result-box"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Fixed Mobile Bottom Navigation Bar -->
+    <nav class="bottom-nav no-print">
+        <button type="button" class="nav-item active" id="nav-q" onclick="switchTab('q')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            <span>Q-System</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-rmr" onclick="switchTab('rmr')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>RMR-89</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-gsi" onclick="switchTab('gsi')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M9 4v16M15 4v16"/></svg>
+            <span>GSI</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-corr" onclick="switchTab('corr')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            <span>Correlation</span>
+        </button>
+        <button type="button" class="nav-item" id="nav-disc" onclick="switchTab('disc')"><span>◉</span><span>Joints</span></button>
+        <button type="button" class="nav-item" id="nav-rocklab" onclick="switchTab('rocklab')"><span>σ</span><span>RocLab</span></button>
+        <button type="button" class="nav-item" id="nav-support" onclick="switchTab('support')"><span>▥</span><span>Support</span></button>
+        <button type="button" class="nav-item" id="nav-log" onclick="switchTab('log')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>Field Log</span>
+        </button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==================== STATE ====================
+        const currentLang = 'en';
+        let activeTab = 'q';
+        let r4Mode = 'detail';
+        let gsiMode = 'chart'; // 'chart' | 'quant' | 'corr'
+        let stressMode = 'overburden'; // 'overburden' | 'direct'
+        let lastQ = 12.5;
+        let lastQClass = '';
+        let lastRMR = 62;
+        let lastRMRClass = '';
+        let lastGSI = 55;
+        let lastGSIClass = '';
+        let lastDe = 6.25;
+        let lastBoltL = 2.94;
+        // Interactive GSI Chart normalized coordinates (0..1 across x=Surface, y=Structure)
+        let gsiChartX = 0.30; // 0 = Very Good, 1 = Very Poor
+        let gsiChartY = 0.42; // 0 = Intact/Massive, 1 = Laminated/Sheared
+        let gsiDragging = false;
+        const LOG_KEY = 'geotech_rmc_logs_v2';
+        const memoryStorage = {};
+
+        function safeGetStorage(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (_) {
+                return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+            }
+        }
+
+        function safeSetStorage(key, value) {
+            try {
+                window.localStorage.setItem(key, String(value));
+            } catch (_) {
+                memoryStorage[key] = String(value);
+            }
+        }
+
+        const i18n = {
+            tr: {
+                appTitle: "Kaya Kütlesi Sınıflaması",
+                appSub: "Q-System, RMR-89 & GSI • Çevrimdışı Saha",
+                navQ: "Q-System", navRMR: "RMR-89", navGSI: "GSI", navCorr: "Korelasyon", navLog: "Kayıt / Log",
+                qResultLabel: "Hesaplanan Q Değeri",
+                qRatio1: "Blok Boyutu", qRatio2: "Kesme Day.", qRatio3: "Aktif Ger.",
+                qRqdLabel: "(%)",
+                qRqdWarning: "Barton (1974) standardı: Girilen RQD < 10 olduğu için hesaplamada minimum nominal değer 10 olarak alınır.",
+                qJnLabel: "J<sub>n</sub> — Eklem Takımı Sayısı",
+                qJnHint: "Not: Tünel kesişimlerinde 3×J<sub>n</sub>, portal ağızlarında 2×J<sub>n</sub> kullanılır.",
+                qJrLabel: "J<sub>r</sub> — Eklem Pürüzlülük Sayısı",
+                qJaLabel: "J<sub>a</sub> — Eklem Bozuşma (Alterasyon) Sayısı",
+                qJwLabel: "J<sub>w</sub> — Eklem Suyu İndirgeme Katsayısı",
+                qSrfLabel: "SRF — Gerilme İndirgeme Katsayısı (Barton 1974 / Grimstad 1993)",
+                qSrfHint: "Kategoriler: (A) Zayıflık Zonları • (B) Sağlam Kaya Gerilmesi • (C) Sıkışan Kaya • (D) Şişen Kaya",
+                qGeoTitle: "Kazı Geometrisi & Tahkimat (Grimstad & Barton, 1993)",
+                qGeoSub: "Eşdeğer boyut (D<sub>e</sub>) ve tahmini bulon boyu (L)",
+                qSpanLabel: "Açıklık / Yükseklik (m)",
+                qEsrLabel: "ESR (Kazı Tahkimat Oranı)",
+                qDeLabel: "Eşdeğer Boyut (D<sub>e</sub> = Span / ESR)",
+                qBoltLenLabel: "Tahmini Bulon Boyu (L = 2 + 0.15·D<sub>e</sub>)",
+                qSupportTitle: "Tahmini Tahkimat Kategorisi:",
+                rmrResultLabel: "Toplam RMR-89 Puanı (Düzeltilmiş)",
+                rmrBasicLabel: "Temel RMR (R1–R5):",
+                rmrStandupLabel: "Ort. Desteksiz Durma Süresi",
+                rmrCohesionLabel: "Kohezyon (c)",
+                rmrFrictionLabel: "İçsel Sürtünme Açısı (φ)",
+                rmrR1Label: "R1 — Sağlam Kaya Dayanımı (UCS)",
+                rmrR2Label: "R2 — Kaya Kalite Göstergesi (RQD)",
+                rmrR3Label: "R3 — Süreksizlik Aralığı",
+                rmrR4Label: "R4 — Süreksizlik Durumu",
+                r4QuickBtn: "Hızlı Seçim", r4DetailBtn: "Detaylı (5 Alt Param.)",
+                rmrR4a: "Devamlılık (Persistence)", rmrR4b: "Açıklık (Aperture)", rmrR4c: "Pürüzlülük (Roughness)", rmrR4d: "Dolgu (Infilling)", rmrR4e: "Bozuşma (Weathering)",
+                rmrR5Label: "R5 — Yeraltı Suyu Durumu",
+                rmrR6Label: "R6 — Yönelim Düzeltmesi",
+                rmrAppTypeLabel: "Yapı Türü", rmrOriLabel: "Yönelim Durumu",
+                gsiResultLabel: "Jeolojik Dayanım İndeksi (GSI)",
+                gsiSyncBtn: "GSI'yı RocLab / Hoek-Brown'a Aktar",
+                gsiOpenRoclabBtn: "RocLab →",
+                gsiModeChart: "Grafik",
+                gsiModeQuant: "Hoek 2013",
+                gsiModeCorr: "Korelasyon",
+                gsiChartTitle: "İnteraktif Marinos & Hoek (2000) GSI Grafiği",
+                gsiChartSub: "GSI değerini ayarlamak için grafiğe dokunun/tıklayın veya açılır listeleri kullanın",
+                gsiStructureLabel: "Kaya Yapısı (Structure)",
+                gsiSurfaceLabel: "Yüzey Koşulu (Surface Conditions)",
+                gsiStr0: "Masif / Sağlam (Intact or Massive)",
+                gsiStr1: "Bloklu (Blocky)",
+                gsiStr2: "Çok Bloklu (Very Blocky)",
+                gsiStr3: "Bloklu / Örselenmiş (Blocky/Disturbed)",
+                gsiStr4: "Parçalanmış (Disintegrated)",
+                gsiStr5: "Laminalı / Makaslanmış (Laminated/Sheared)",
+                gsiSrf0: "Çok İyi (Very Good)",
+                gsiSrf1: "İyi (Good)",
+                gsiSrf2: "Orta (Fair)",
+                gsiSrf3: "Zayıf (Poor)",
+                gsiSrf4: "Çok Zayıf (Very Poor)",
+                gsiCanvasHint: "İpucu: Grafik üzerindeki herhangi bir noktaya tıklayarak veya dokunup sürükleyerek GSI değerini anlık olarak güncelleyebilirsiniz.",
+                gsiQuantTitle: "Hoek ve ark. (2013) Sayısal GSI",
+                gsiQuantSub: "GSI = 1.5 · JCond<sub>89</sub> + RQD / 2",
+                gsiJcondLabel: "JCond<sub>89</sub> — Süreksizlik Durumu Puanı (0–30)",
+                gsiRqdLabel: "RQD — Kaya Kalite Göstergesi (%)",
+                gsiPullRqdBtn: "↺ Q-System Sekmesinden RQD Çek",
+                gsiCorrTitle: "RMR-89 ve Q-System'den GSI Tahmini",
+                gsiCorrSub: "Aktif sekmelerdeki değerlerden anlık korelasyon",
+                gsiAdoptBtn: "Uygula",
+                gsiPreviewTitle: "Canlı Hoek-Brown Önizleme & Kaya Kütlesi Tanımı",
+                gsiPreviewHint: "RocLab sekmesindeki σci, mi ve D değerleri kullanılarak hesaplanır.",
+                corrLiveTitle: "Aktif Modül Değerlerinden Anlık Korelasyon",
+                corrLiveSub: "Aktif Q-System, RMR-89 ve GSI sekmelerinden canlı dönüşümler",
+                corrFromRmrLabel: "Aktif RMR-89 → GSI",
+                corrFromGsiLabel: "Aktif GSI → RMR<sub>89</sub> &amp; Q'",
+                convQtoRmr: "Hızlı Çevirici: Q → RMR &amp; GSI",
+                convRmrToQ: "Hızlı Çevirici: RMR → Q &amp; GSI",
+                convGsiToRmr: "Hızlı Çevirici: GSI → RMR &amp; Q'",
+                corrRefTitle: "Korelasyon Formül Referansı",
+                convQErr: "Lütfen 0'dan büyük geçerli bir Q değeri girin.",
+                logFormTitle: "Saha Kaydı Oluştur",
+                logFormSub: "Mevcut Q, RMR ve GSI hesaplamalarını cihazınıza çevrimdışı kaydedin",
+                logProjectLabel: "Proje / Saha Adı",
+                logChainageLabel: "Kilometre / İstasyon",
+                logRockUnitLabel: "Kaya Birimi",
+                logNotesLabel: "Notlar",
+                btnSaveLog: "Kayıt Defterine Kaydet",
+                btnExportCsv: "CSV İndir",
+                btnCopy: "Özeti Kopyala",
+                btnPrint: "Yazdır / PDF",
+                logListTitle: "Kayıtlı Ölçümler",
+                btnClearAll: "Tümünü Sil"
+            },
+            en: {
+                appTitle: "Rock Mass Classification",
+                appSub: "Q-System, RMR-89 & GSI • Offline Field Tool",
+                navQ: "Q-System", navRMR: "RMR-89", navGSI: "GSI", navCorr: "Correlation", navLog: "Field Log",
+                qResultLabel: "Calculated Q Value",
+                qRatio1: "Block Size", qRatio2: "Shear Str.", qRatio3: "Active Stress",
+                qRqdLabel: "(%)",
+                qRqdWarning: "Barton (1974) convention: RQD < 10 uses nominal minimum value of 10 in formula.",
+                qJnLabel: "J<sub>n</sub> — Joint Set Number",
+                qJnHint: "Note: For intersections use 3×J<sub>n</sub>, for portals use 2×J<sub>n</sub>.",
+                qJrLabel: "J<sub>r</sub> — Joint Roughness Number",
+                qJaLabel: "J<sub>a</sub> — Joint Alteration Number",
+                qJwLabel: "J<sub>w</sub> — Joint Water Reduction Factor",
+                qSrfLabel: "SRF — Stress Reduction Factor (Barton 1974 / Grimstad 1993)",
+                qSrfHint: "Categories: (A) Weakness Zones • (B) Competent Rock Stress • (C) Squeezing Rock • (D) Swelling Rock",
+                qGeoTitle: "Excavation Geometry & Support (Grimstad & Barton, 1993)",
+                qGeoSub: "Equivalent dimension (D<sub>e</sub>) & estimated bolt length (L)",
+                qSpanLabel: "Span / Height (m)",
+                qEsrLabel: "ESR (Excavation Support Ratio)",
+                qDeLabel: "Equivalent Dimension (D<sub>e</sub> = Span / ESR)",
+                qBoltLenLabel: "Estimated Bolt Length (L = 2 + 0.15·D<sub>e</sub>)",
+                qSupportTitle: "Estimated Support Category:",
+                rmrResultLabel: "Total RMR-89 Score (Adjusted)",
+                rmrBasicLabel: "Basic RMR (R1–R5):",
+                rmrStandupLabel: "Average Stand-up Time",
+                rmrCohesionLabel: "Cohesion (c)",
+                rmrFrictionLabel: "Friction Angle (φ)",
+                rmrR1Label: "R1 — Strength of Intact Rock (UCS)",
+                rmrR2Label: "R2 — Rock Quality Designation (RQD)",
+                rmrR3Label: "R3 — Discontinuity Spacing",
+                rmrR4Label: "R4 — Condition of Discontinuities",
+                r4QuickBtn: "Quick Combined", r4DetailBtn: "Detailed (5 Sub-params)",
+                rmrR4a: "Persistence", rmrR4b: "Aperture", rmrR4c: "Roughness", rmrR4d: "Infilling", rmrR4e: "Weathering",
+                rmrR5Label: "R5 — Groundwater Condition",
+                rmrR6Label: "R6 — Orientation Adjustment",
+                rmrAppTypeLabel: "Structure Type", rmrOriLabel: "Orientation Favorability",
+                gsiResultLabel: "Geological Strength Index (GSI)",
+                gsiSyncBtn: "Apply GSI to RocLab / Hoek-Brown",
+                gsiOpenRoclabBtn: "RocLab →",
+                gsiModeChart: "Chart",
+                gsiModeQuant: "Hoek 2013",
+                gsiModeCorr: "Correlations",
+                gsiChartTitle: "Interactive Marinos & Hoek (2000) GSI Chart",
+                gsiChartSub: "Click/tap anywhere on the chart or use dropdowns to set GSI value",
+                gsiStructureLabel: "Structure",
+                gsiSurfaceLabel: "Surface Conditions",
+                gsiStr0: "Intact or Massive",
+                gsiStr1: "Blocky",
+                gsiStr2: "Very Blocky",
+                gsiStr3: "Blocky/Disturbed/Seamy",
+                gsiStr4: "Disintegrated",
+                gsiStr5: "Laminated/Sheared",
+                gsiSrf0: "Very Good",
+                gsiSrf1: "Good",
+                gsiSrf2: "Fair",
+                gsiSrf3: "Poor",
+                gsiSrf4: "Very Poor",
+                gsiCanvasHint: "Tip: Click or drag directly on the chart to update GSI instantaneously.",
+                gsiQuantTitle: "Hoek et al. (2013) Quantitative GSI",
+                gsiQuantSub: "GSI = 1.5 · JCond<sub>89</sub> + RQD / 2",
+                gsiJcondLabel: "JCond<sub>89</sub> — Joint Condition Rating (0–30)",
+                gsiRqdLabel: "RQD — Rock Quality Designation (%)",
+                gsiPullRqdBtn: "↺ Pull RQD from Q-System Tab",
+                gsiCorrTitle: "Estimate GSI from Active RMR-89 & Q-System",
+                corrLiveTitle: "Live Correlation from Active Tabs",
+                corrLiveSub: "Live conversions from active Q-System, RMR-89, and GSI tabs",
+                corrFromRmrLabel: "Active RMR-89 → GSI",
+                corrFromGsiLabel: "Active GSI → RMR<sub>89</sub> &amp; Q'",
+                convQtoRmr: "Quick Converter: Q → RMR &amp; GSI",
+                convRmrToQ: "Quick Converter: RMR → Q &amp; GSI",
+                convGsiToRmr: "Quick Converter: GSI → RMR &amp; Q'",
+                corrRefTitle: "Correlation Formula Reference",
+                convQErr: "Please enter a valid Q value greater than 0.",
+                logFormTitle: "Create Field Log Entry",
+                logFormSub: "Save current Q, RMR, and GSI results offline on your device",
+                logProjectLabel: "Project / Site Name",
+                logChainageLabel: "Chainage / Station",
+                logRockUnitLabel: "Rock Unit",
+                logNotesLabel: "Notes",
+                btnSaveLog: "Save to Field Log",
+                btnExportCsv: "Export CSV",
+                btnCopy: "Copy Summary",
+                btnPrint: "Print / PDF",
+                logListTitle: "Saved Records",
+                btnClearAll: "Clear All"
+            }
+        };
+
+        const qData = {
+            Jn: [
+                { v: 0.5, en: "0.5 — Massive, no or few joints" },
+                { v: 1.0, en: "1.0 — Massive, no or few joints (upper)" },
+                { v: 2, en: "2 — One joint set" },
+                { v: 3, en: "3 — One joint set plus random joints" },
+                { v: 4, en: "4 — Two joint sets" },
+                { v: 6, en: "6 — Two joint sets plus random joints" },
+                { v: 9, en: "9 — Three joint sets" },
+                { v: 12, en: "12 — Three joint sets plus random joints" },
+                { v: 15, en: "15 — Four or more joint sets, random, heavily jointed ('sugar cube')" },
+                { v: 20, en: "20 — Crushed rock, earthlike" }
+            ],
+            Jr: [
+                { groupEn: "(a)/(b) Rock-wall contact (incl. before 10 cm shear)", items: [
+                    { v: 4, en: "4.0 — Discontinuous joints" },
+                    { v: 3, en: "3.0 — Rough or irregular, undulating" },
+                    { v: 2, en: "2.0 — Smooth, undulating" },
+                    { v: 1.5, en: "1.5 — Slickensided, undulating" },
+                    { v: 1.5, en: "1.5 — Rough or irregular, planar" },
+                    { v: 1.0, en: "1.0 — Smooth, planar" },
+                    { v: 0.5, en: "0.5 — Slickensided, planar" }
+                ]},
+                { groupEn: "(c) No rock-wall contact when sheared", items: [
+                    { v: 1.0, en: "1.0 — Zone containing clay minerals thick enough to prevent rock-wall contact" },
+                    { v: 1.0, en: "1.0 — Sandy, gravelly or crushed zone thick enough to prevent rock-wall contact" }
+                ]}
+            ],
+            Ja: [
+                { groupEn: "(a) Rock-wall contact (no mineral fillings, only coatings)", items: [
+                    { v: 0.75, en: "0.75 — A: Tightly healed, hard, non-softening, impermeable filling" },
+                    { v: 1.0, en: "1.0 — B: Unaltered joint walls, surface staining only" },
+                    { v: 2.0, en: "2.0 — C: Slightly altered joint walls, non-softening coatings, sandy particles" },
+                    { v: 3.0, en: "3.0 — D: Silty- or sandy-clay coatings, small clay fraction (non-softening)" },
+                    { v: 4.0, en: "4.0 — E: Softening or low friction clay coatings (kaolinite, mica, chlorite, talc)" }
+                ]},
+                { groupEn: "(b) Rock-wall contact before 10 cm shear (thin mineral fillings)", items: [
+                    { v: 4.0, en: "4.0 — F: Sandy particles, clay-free disintegrated rock" },
+                    { v: 6.0, en: "6.0 — G: Strongly over-consolidated non-softening clay fillings (< 5 mm)" },
+                    { v: 8.0, en: "8.0 — H: Medium/low over-consolidation, softening clay fillings (< 5 mm)" },
+                    { v: 8.0, en: "8.0 — J: Swelling-clay fillings (< 5 mm, lower)" },
+                    { v: 10.0, en: "10.0 — J: Swelling-clay fillings (< 5 mm, medium)" },
+                    { v: 12.0, en: "12.0 — J: Swelling-clay fillings (< 5 mm, upper)" }
+                ]},
+                { groupEn: "(c) No rock-wall contact when sheared (thick mineral fillings)", items: [
+                    { v: 6.0, en: "6.0 — K: Zones/bands of disintegrated/crushed rock and clay (6.0)" },
+                    { v: 8.0, en: "8.0 — L: Zones/bands of disintegrated/crushed rock and clay (8.0)" },
+                    { v: 12.0, en: "12.0 — M: Zones/bands of disintegrated/crushed rock and clay (12.0)" },
+                    { v: 5.0, en: "5.0 — N: Zones/bands of silty- or sandy-clay, small clay fraction" },
+                    { v: 10.0, en: "10.0 — O: Thick, continuous zones or bands of clay (10.0)" },
+                    { v: 13.0, en: "13.0 — P: Thick, continuous zones or bands of clay (13.0)" },
+                    { v: 20.0, en: "20.0 — R: Thick, continuous zones or bands of clay (20.0)" }
+                ]}
+            ],
+            Jw: [
+                { v: 1.0, en: "1.0 — Dry excavations or minor inflow (< 5 L/min locally)" },
+                { v: 0.66, en: "0.66 — Medium inflow or pressure, occasional outwash of joint fillings" },
+                { v: 0.50, en: "0.50 — Large inflow or high pressure in competent rock with unfilled joints" },
+                { v: 0.33, en: "0.33 — Large inflow or high pressure, considerable outwash of joint fillings" },
+                { v: 0.20, en: "0.20 — Exceptionally high inflow or water pressure decaying with time (0.20)" },
+                { v: 0.15, en: "0.15 — Exceptionally high inflow or water pressure decaying with time (0.15)" },
+                { v: 0.10, en: "0.10 — Exceptionally high inflow/pressure continuing without noticeable decay" },
+                { v: 0.05, en: "0.05 — Exceptionally high inflow or water pressure (severe)" }
+            ],
+            SRF: [
+                { groupEn: "(a) Weakness zones intersecting excavation", items: [
+                    { v: 10.0, en: "10.0 — A: Multiple weakness zones with clay/disintegrated rock, very loose rock" },
+                    { v: 5.0, en: "5.0 — B: Single weakness zone with clay/disintegrated rock (depth ≤ 50 m)" },
+                    { v: 2.5, en: "2.5 — C: Single weakness zone with clay/disintegrated rock (depth > 50 m)" },
+                    { v: 7.5, en: "7.5 — D: Multiple shear zones in competent rock (clay-free), loose rock" },
+                    { v: 5.0, en: "5.0 — E: Single shear zone in competent rock (clay-free, depth ≤ 50 m)" },
+                    { v: 2.5, en: "2.5 — F: Single shear zone in competent rock (clay-free, depth > 50 m)" },
+                    { v: 5.0, en: "5.0 — G: Loose, open joints, heavily jointed or 'sugar cube'" }
+                ]},
+                { groupEn: "(b) Competent rock, rock stress problems (σc/σ1, σθ/σc)", items: [
+                    { v: 2.5, en: "2.5 — H: Low stress, near surface, open joints (σc/σ1 > 200, σθ/σc < 0.01)" },
+                    { v: 1.0, en: "1.0 — J: Medium stress, favourable condition (σc/σ1 = 200–10, σθ/σc = 0.01–0.3)" },
+                    { v: 0.5, en: "0.5 — K: High stress, very tight structure (σc/σ1 = 10–5, σθ/σc = 0.3–0.4)" },
+                    { v: 5.0, en: "5.0 — L: Moderate slabbing after >1 hr (σc/σ1 = 5–3, σθ/σc = 0.5–0.65)" },
+                    { v: 20.0, en: "20.0 — L (upper): Slabbing / spalling (range 5–50)" },
+                    { v: 50.0, en: "50.0 — M: Slabbing & rock burst after few mins (σc/σ1 = 3–2, σθ/σc = 0.65–1.0)" },
+                    { v: 200.0, en: "200.0 — N: Heavy rock burst (strain-burst) & immediate deformation (σc/σ1 < 2)" },
+                    { v: 400.0, en: "400.0 — N (extreme): Extreme rock burst (range 200–400)" }
+                ]},
+                { groupEn: "(c) Squeezing rock (plastic flow)", items: [
+                    { v: 5.0, en: "5.0 — O: Mild squeezing rock pressure (σθ/σc = 1–5, lower)" },
+                    { v: 10.0, en: "10.0 — O: Mild squeezing rock pressure (σθ/σc = 1–5, upper)" },
+                    { v: 15.0, en: "15.0 — P: Heavy squeezing rock pressure (σθ/σc > 5, lower)" },
+                    { v: 20.0, en: "20.0 — P: Heavy squeezing rock pressure (σθ/σc > 5, upper)" }
+                ]},
+                { groupEn: "(d) Swelling rock (chemical swelling)", items: [
+                    { v: 5.0, en: "5.0 — R: Mild swelling rock pressure (lower)" },
+                    { v: 10.0, en: "10.0 — R: Mild swelling rock pressure (upper)" },
+                    { v: 15.0, en: "15.0 — S: Heavy swelling rock pressure (lower)" },
+                    { v: 20.0, en: "20.0 — S: Heavy swelling rock pressure (upper)" }
+                ]}
+            ],
+            ESR: [
+                { v: 5.0, en: "5.0 — Temporary mine openings" },
+                { v: 1.6, en: "1.6 — Permanent mine / water tunnels" },
+                { v: 1.3, en: "1.3 — Storage / minor tunnels" },
+                { v: 1.0, en: "1.0 — Major tunnels / powerhouse" },
+                { v: 0.8, en: "0.8 — Nuclear / underground stations" }
+            ]
+        };
+
+        const rmrData = {
+            R1: [
+                { v: 15, en: "> 250 MPa (15)" },
+                { v: 12, en: "100 – 250 MPa (12)" },
+                { v: 7, en: "50 – 100 MPa (7)" },
+                { v: 4, en: "25 – 50 MPa (4)" },
+                { v: 2, en: "5 – 25 MPa (2)" },
+                { v: 1, en: "1 – 5 MPa (1)" },
+                { v: 0, en: "< 1 MPa (0)" }
+            ],
+            R2: [
+                { v: 20, en: "90% – 100% (20)" },
+                { v: 17, en: "75% – 90% (17)" },
+                { v: 13, en: "50% – 75% (13)" },
+                { v: 8, en: "25% – 50% (8)" },
+                { v: 3, en: "< 25% (3)" }
+            ],
+            R3: [
+                { v: 20, en: "> 2 m (20)" },
+                { v: 15, en: "0.6 – 2 m (15)" },
+                { v: 10, en: "200 – 600 mm (10)" },
+                { v: 8, en: "60 – 200 mm (8)" },
+                { v: 5, en: "< 60 mm (5)" }
+            ],
+            R4Quick: [
+                { v: 30, en: "30 — Very rough, discontinuous" },
+                { v: 25, en: "25 — Slightly rough, <1 mm" },
+                { v: 20, en: "20 — Slightly rough, weathered" },
+                { v: 10, en: "10 — Slickensided or <5 mm gouge" },
+                { v: 0, en: "0 — Soft gouge >5 mm" }
+            ],
+            R4a: [
+                { v: 6, en: "< 1 m (6)" },
+                { v: 4, en: "1 – 3 m (4)" },
+                { v: 2, en: "3 – 10 m (2)" },
+                { v: 1, en: "10 – 20 m (1)" },
+                { v: 0, en: "> 20 m (0)" }
+            ],
+            R4b: [
+                { v: 6, en: "None (6)" },
+                { v: 5, en: "< 0.1 mm (5)" },
+                { v: 4, en: "0.1 – 1.0 mm (4)" },
+                { v: 1, en: "1 – 5 mm (1)" },
+                { v: 0, en: "> 5 mm (0)" }
+            ],
+            R4c: [
+                { v: 6, en: "Very rough (6)" },
+                { v: 5, en: "Rough (5)" },
+                { v: 3, en: "Slightly rough (3)" },
+                { v: 1, en: "Smooth (1)" },
+                { v: 0, en: "Slickensided (0)" }
+            ],
+            R4d: [
+                { v: 6, en: "None (6)" },
+                { v: 4, en: "Hard < 5 mm (4)" },
+                { v: 2, en: "Hard > 5 mm (2)" },
+                { v: 2, en: "Soft < 5 mm (2)" },
+                { v: 0, en: "Soft > 5 mm (0)" }
+            ],
+            R4e: [
+                { v: 6, en: "Unweathered (6)" },
+                { v: 5, en: "Slightly weathered (5)" },
+                { v: 3, en: "Moderately weathered (3)" },
+                { v: 1, en: "Highly weathered (1)" },
+                { v: 0, en: "Decomposed (0)" }
+            ],
+            R5: [
+                { v: 15, en: "Completely dry (15)" },
+                { v: 10, en: "Damp (10)" },
+                { v: 7, en: "Wet (7)" },
+                { v: 4, en: "Dripping (4)" },
+                { v: 0, en: "Flowing (0)" }
+            ],
+            R6: {
+                tunnel: [
+                    { v: 0, en: "Very favorable (0)" },
+                    { v: -2, en: "Favorable (-2)" },
+                    { v: -5, en: "Fair (-5)" },
+                    { v: -10, en: "Unfavorable (-10)" },
+                    { v: -12, en: "Very unfavorable (-12)" }
+                ],
+                foundation: [
+                    { v: 0, en: "Very favorable (0)" },
+                    { v: -2, en: "Favorable (-2)" },
+                    { v: -7, en: "Fair (-7)" },
+                    { v: -15, en: "Unfavorable (-15)" },
+                    { v: -25, en: "Very unfavorable (-25)" }
+                ],
+                slope: [
+                    { v: 0, en: "Very favorable (0)" },
+                    { v: -5, en: "Favorable (-5)" },
+                    { v: -25, en: "Fair (-25)" },
+                    { v: -50, en: "Unfavorable (-50)" },
+                    { v: -60, en: "Very unfavorable (-60)" }
+                ]
+            }
+        };
+
+        function isDarkMode() {
+            return document.documentElement.getAttribute('data-theme') === 'dark';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            t.textContent = msg;
+            t.classList.add('show');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+        }
+
+        function populateSelect(id, items, defaultIdx = 0) {
+            const el = document.getElementById(id);
+            if (!el || !Array.isArray(items) || !items.length) return;
+            const prevIdx = el.selectedIndex >= 0 ? el.selectedIndex : defaultIdx;
+            let flatCount = 0;
+            const html = items.map(entry => {
+                if (entry && Array.isArray(entry.items)) {
+                    const gLabel = entry.groupEn || '';
+                    const opts = entry.items.map(it => {
+                        flatCount++;
+                        return `<option value="${it.v}">${it.en}</option>`;
+                    }).join('');
+                    return `<optgroup label="${gLabel}">${opts}</optgroup>`;
+                }
+                flatCount++;
+                return `<option value="${entry.v}">${entry.en}</option>`;
+            }).join('');
+            el.innerHTML = html;
+            el.selectedIndex = Math.min(prevIdx, Math.max(0, flatCount - 1));
+        }
+
+        function updateR6Options() {
+            const appType = document.getElementById('rmrAppType')?.value || 'tunnel';
+            populateSelect('rmrR6', rmrData.R6[appType] || rmrData.R6.tunnel, 1);
+        }
+
+        function populateAllSelects() {
+            populateSelect('qJn', qData.Jn, 4);
+            populateSelect('qJr', qData.Jr, 2);
+            populateSelect('qJa', qData.Ja, 1);
+            populateSelect('qJw', qData.Jw, 0);
+            populateSelect('qSrf', qData.SRF, 0);
+            populateSelect('qEsr', qData.ESR, 1);
+
+            populateSelect('rmrR1', rmrData.R1, 2);
+            populateSelect('rmrR2', rmrData.R2, 1);
+            populateSelect('rmrR3', rmrData.R3, 2);
+            populateSelect('rmrR4Quick', rmrData.R4Quick, 2);
+            populateSelect('rmrR4a', rmrData.R4a, 1);
+            populateSelect('rmrR4b', rmrData.R4b, 2);
+            populateSelect('rmrR4c', rmrData.R4c, 1);
+            populateSelect('rmrR4d', rmrData.R4d, 1);
+            populateSelect('rmrR4e', rmrData.R4e, 1);
+            populateSelect('rmrR5', rmrData.R5, 1);
+            updateR6Options();
+        }
+
+        function setR4Mode(mode) {
+            r4Mode = mode;
+            document.getElementById('r4ModeQuick')?.classList.toggle('active', mode === 'quick');
+            document.getElementById('r4ModeDetail')?.classList.toggle('active', mode === 'detail');
+            document.getElementById('r4QuickPanel')?.classList.toggle('hidden', mode !== 'quick');
+            document.getElementById('r4DetailPanel')?.classList.toggle('hidden', mode !== 'detail');
+            calcRMR();
+        }
+
+        function updateSummaryStrip() {
+            const lbl = document.getElementById('stripLabel');
+            const val = document.getElementById('stripValue');
+            const badge = document.getElementById('stripBadge');
+            if (!lbl || !val || !badge) return;
+            if (activeTab === 'rmr') {
+                lbl.textContent = 'RMR-89';
+                val.textContent = String(lastRMR);
+                badge.textContent = lastRMRClass || 'Class II';
+                badge.className = 'strip-badge ' + (document.getElementById('rmrClassBadge')?.className.replace('badge ', '') || 'cls-good');
+            } else if (activeTab === 'gsi') {
+                lbl.textContent = 'GSI';
+                val.textContent = String(Math.round(lastGSI));
+                badge.textContent = lastGSIClass || 'Fair';
+                badge.className = 'strip-badge ' + (document.getElementById('gsiClassBadge')?.className.replace('badge ', '') || 'cls-fair');
+            } else {
+                lbl.textContent = 'Q VALUE';
+                val.textContent = formatQ(lastQ);
+                badge.textContent = lastQClass || 'Good';
+                badge.className = 'strip-badge ' + (document.getElementById('qClassBadge')?.className.replace('badge ', '') || 'cls-good');
+            }
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            ['q', 'rmr', 'gsi', 'corr', 'disc', 'rocklab', 'support', 'log'].forEach(t => {
+                document.getElementById(`tab-${t}`)?.classList.toggle('active', t === tab);
+                document.getElementById(`nav-${t}`)?.classList.toggle('active', t === tab);
+            });
+            updateSummaryStrip();
+            if (tab === 'gsi') { updateGsiCorrelations(); drawGsiChart(); updateGsiDisplay(); }
+            if (tab === 'disc') calcKinematic();
+            if (tab === 'rocklab') { calcHoekBrown(); calcLab(); }
+            if (tab === 'support') calcSupport();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function safeRemoveStorage(key) {
+            try {
+                window.localStorage.removeItem(key);
+            } catch (_) {
+                delete memoryStorage[key];
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = isDarkMode();
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+            safeSetStorage('geotech_theme', isDark ? 'light' : 'dark');
+            drawGsiChart();
+            calcKinematic();
+            calcHoekBrown();
+            calcSupport();
+        }
+
+        function formatQ(q) {
+            if (q < 0.01) return q.toExponential(2);
+            if (q >= 100) return q.toFixed(0);
+            return q.toFixed(2);
+        }
+
+        function syncRqd(src) {
+            const num = document.getElementById('qRqdInput');
+            const slider = document.getElementById('qRqdSlider');
+            if (src === 'slider') num.value = slider.value;
+            else {
+                let v = parseFloat(num.value);
+                if (isNaN(v)) v = 0;
+                slider.value = Math.max(0, Math.min(100, v));
+            }
+            calcQ();
+        }
+
+        // ==================== Q-SYSTEM CALCULATION ====================
+        function calcQ() {
+            const rawRqd = parseFloat(document.getElementById('qRqdInput').value) || 0;
+            const effRqd = rawRqd < 10 ? 10 : rawRqd;
+            document.getElementById('qRqdNote').classList.toggle('hidden', rawRqd >= 10);
+            document.getElementById('qRqdEffChip').textContent = `Eff: ${effRqd}`;
+
+            const jn = parseFloat(document.getElementById('qJn').value);
+            const jr = parseFloat(document.getElementById('qJr').value);
+            const ja = parseFloat(document.getElementById('qJa').value);
+            const jw = parseFloat(document.getElementById('qJw').value);
+            const srf = parseFloat(document.getElementById('qSrf').value);
+
+            const bSize = effRqd / jn;
+            const shear = jr / ja;
+            const stress = jw / srf;
+            const Q = bSize * shear * stress;
+            lastQ = Q;
+
+            document.getElementById('qRatioBlock').textContent = bSize.toFixed(2);
+            document.getElementById('qRatioShear').textContent = shear.toFixed(2);
+            document.getElementById('qRatioStress').textContent = stress.toFixed(2);
+            document.getElementById('qValueDisplay').textContent = formatQ(Q);
+
+            let label = '', cls = '';
+            if (Q < 0.01) { label = 'Exceptionally Poor'; cls = 'cls-exc-poor'; }
+            else if (Q < 0.1) { label = 'Extremely Poor'; cls = 'cls-ext-poor'; }
+            else if (Q < 1) { label = 'Very Poor'; cls = 'cls-very-poor'; }
+            else if (Q < 4) { label = 'Poor'; cls = 'cls-poor'; }
+            else if (Q < 10) { label = 'Fair'; cls = 'cls-fair'; }
+            else if (Q < 40) { label = 'Good'; cls = 'cls-good'; }
+            else if (Q < 100) { label = 'Very Good'; cls = 'cls-very-good'; }
+            else if (Q < 400) { label = 'Extremely Good'; cls = 'cls-ext-good'; }
+            else { label = 'Exceptionally Good'; cls = 'cls-exc-good'; }
+
+            lastQClass = label;
+            const badge = document.getElementById('qClassBadge');
+            badge.textContent = label;
+            badge.className = 'badge ' + cls;
+
+            const span = parseFloat(document.getElementById('qSpan').value) || 1;
+            const esr = parseFloat(document.getElementById('qEsr').value) || 1;
+            const De = span / esr;
+            const boltL = 2 + (0.15 * De);
+            lastDe = De;
+            lastBoltL = boltL;
+
+            document.getElementById('qDeVal').textContent = `${De.toFixed(2)} m`;
+            document.getElementById('qBoltLenVal').textContent = `${boltL.toFixed(2)} m`;
+
+            let sup = '';
+            if (Q >= 40 || (Q >= 10 && De < 4)) {
+                sup = 'Category 1: Unsupported or spot bolting.';
+            } else if (Q >= 4) {
+                sup = 'Category 3–4: Systematic bolting + optional shotcrete (40–60 mm).';
+            } else if (Q >= 1) {
+                sup = 'Category 5: Systematic bolting + fiber shotcrete (50–120 mm).';
+            } else if (Q >= 0.1) {
+                sup = 'Category 6–7: Bolting + thick fiber shotcrete (120–150 mm) + steel ribs.';
+            } else {
+                sup = 'Category 8–9: Heavy steel sets, thick shotcrete (>150 mm) & cast concrete lining.';
+            }
+            document.getElementById('qSupportText').textContent = sup;
+
+            const bien = Math.max(0, Math.min(100, Math.round(9 * Math.log(Q) + 44)));
+            const barton = Math.max(0, Math.min(100, Math.round(15 * Math.log(Q) + 50)));
+            const qPrime = Math.max(0.001, bSize * shear);
+            const gsiFromQp = Math.max(0, Math.min(100, Math.round(9 * Math.log(qPrime) + 44)));
+            document.getElementById('corrLiveBien').textContent = bien;
+            document.getElementById('corrLiveBarton').textContent = barton;
+            const gsiQpEl = document.getElementById('corrLiveGsiFromQ');
+            if (gsiQpEl) gsiQpEl.textContent = gsiFromQp;
+            const gsiRmrEl = document.getElementById('corrLiveGsiFromRmr');
+            if (gsiRmrEl) gsiRmrEl.textContent = Math.max(0, Math.min(100, Math.round(lastRMR - 5)));
+            const fromGsiEl = document.getElementById('corrLiveFromGsi');
+            if (fromGsiEl) {
+                const rmrFromGsi = Math.max(0, Math.min(100, Math.round(lastGSI + 5)));
+                const qpFromGsi = formatQ(Math.exp((lastGSI - 44) / 9));
+                fromGsiEl.textContent = `RMR ${rmrFromGsi} | Q' ${qpFromGsi}`;
+            }
+
+            // Keep Support tab Q value and charts synced
+            const supportQInput = document.getElementById('spQ');
+            if (supportQInput) {
+                supportQInput.value = Q < 0.01 ? Q.toFixed(4) : Q.toFixed(2);
+                if (!calcQ._syncing) {
+                    calcQ._syncing = true;
+                    calcSupport();
+                    calcQ._syncing = false;
+                }
+            }
+
+            updateGsiCorrelations();
+            updateSummaryStrip();
+        }
+
+        // ==================== RMR-89 CALCULATION ====================
+        function calcRMR() {
+            const r1 = parseInt(document.getElementById('rmrR1').value);
+            const r2 = parseInt(document.getElementById('rmrR2').value);
+            const r3 = parseInt(document.getElementById('rmrR3').value);
+            const r4 = r4Mode === 'quick'
+                ? parseInt(document.getElementById('rmrR4Quick').value)
+                : (parseInt(document.getElementById('rmrR4a').value) +
+                   parseInt(document.getElementById('rmrR4b').value) +
+                   parseInt(document.getElementById('rmrR4c').value) +
+                   parseInt(document.getElementById('rmrR4d').value) +
+                   parseInt(document.getElementById('rmrR4e').value));
+            const r5 = parseInt(document.getElementById('rmrR5').value);
+            const r6 = parseInt(document.getElementById('rmrR6').value);
+
+            document.getElementById('rmrR1Score').textContent = r1;
+            document.getElementById('rmrR2Score').textContent = r2;
+            document.getElementById('rmrR3Score').textContent = r3;
+            document.getElementById('rmrR4Score').textContent = r4;
+            document.getElementById('rmrR5Score').textContent = r5;
+            document.getElementById('rmrR6Score').textContent = r6;
+
+            const basic = r1 + r2 + r3 + r4 + r5;
+            const total = Math.max(0, Math.min(100, basic + r6));
+            lastRMR = total;
+
+            document.getElementById('rmrBasicDisplay').textContent = basic;
+            document.getElementById('rmrTotalDisplay').textContent = total;
+            document.getElementById('rmrProgressBar').style.width = `${total}%`;
+
+            let label = '', cls = '', barColor = '', standup = '', coh = '', phi = '';
+            if (total >= 81) {
+                label = 'Class I — Very Good Rock';
+                cls = 'cls-very-good'; barColor = '#059669';
+                standup = '20 yrs (15 m span)';
+                coh = '> 400 kPa'; phi = '> 45°';
+            } else if (total >= 61) {
+                label = 'Class II — Good Rock';
+                cls = 'cls-good'; barColor = '#65a30d';
+                standup = '1 yr (10 m span)';
+                coh = '300 – 400 kPa'; phi = '35° – 45°';
+            } else if (total >= 41) {
+                label = 'Class III — Fair Rock';
+                cls = 'cls-fair'; barColor = '#d97706';
+                standup = '1 wk (5 m span)';
+                coh = '200 – 300 kPa'; phi = '25° – 35°';
+            } else if (total >= 21) {
+                label = 'Class IV — Poor Rock';
+                cls = 'cls-very-poor'; barColor = '#ea580c';
+                standup = '10 hrs (2.5 m span)';
+                coh = '100 – 200 kPa'; phi = '15° – 25°';
+            } else {
+                label = 'Class V — Very Poor Rock';
+                cls = 'cls-ext-poor'; barColor = '#dc2626';
+                standup = '30 min (1 m span)';
+                coh = '< 100 kPa'; phi = '< 15°';
+            }
+
+            lastRMRClass = label;
+            const badge = document.getElementById('rmrClassBadge');
+            badge.textContent = label;
+            badge.className = 'badge ' + cls;
+            document.getElementById('rmrProgressBar').style.background = barColor;
+            document.getElementById('rmrStandupVal').textContent = standup;
+            document.getElementById('rmrCohesionVal').textContent = coh;
+            document.getElementById('rmrFrictionVal').textContent = phi;
+
+            updateGsiCorrelations();
+            updateSummaryStrip();
+        }
+
+        // ==================== GSI (GEOLOGICAL STRENGTH INDEX) MODULE ====================
+        function getGsiFromChartCoords(x, y) {
+            // x in [0..1]: 0=Very Good, 1=Very Poor
+            // y in [0..1]: 0=Intact/Massive, 1=Laminated/Sheared
+            // Linear approximation matching Marinos & Hoek (2000) diagonal contours:
+            // (0,0) -> ~96, (1,0) -> ~52, (0,1) -> ~38, (1,1) -> ~5
+            const raw = 96 - 44 * x - 58 * y + 11 * x * y;
+            return Math.round(clamp(raw, 5, 95));
+        }
+
+        function setGsiMode(mode) {
+            gsiMode = mode;
+            document.getElementById('gsiModeChartBtn')?.classList.toggle('active', mode === 'chart');
+            document.getElementById('gsiModeQuantBtn')?.classList.toggle('active', mode === 'quant');
+            document.getElementById('gsiModeCorrBtn')?.classList.toggle('active', mode === 'corr');
+            document.getElementById('gsiPanelChart')?.classList.toggle('hidden', mode !== 'chart');
+            document.getElementById('gsiPanelQuant')?.classList.toggle('hidden', mode !== 'quant');
+            document.getElementById('gsiPanelCorr')?.classList.toggle('hidden', mode !== 'corr');
+
+            const pill = document.getElementById('gsiModePill');
+            if (pill) {
+                if (mode === 'chart') pill.textContent = 'Marinos & Hoek (2000)';
+                else if (mode === 'quant') pill.textContent = 'Hoek et al. (2013): 1.5·JCond89 + RQD/2';
+                else pill.textContent = 'Correlations (RMR-89 / Q-System)';
+            }
+
+            if (mode === 'chart') {
+                lastGSI = getGsiFromChartCoords(gsiChartX, gsiChartY);
+                drawGsiChart();
+            } else if (mode === 'quant') {
+                calcGsiQuant();
+            } else {
+                updateGsiCorrelations();
+            }
+            updateGsiDisplay();
+        }
+
+        function onGsiDropdownChange() {
+            const sIdx = parseInt(document.getElementById('gsiStructure')?.value) || 0;
+            const cIdx = parseInt(document.getElementById('gsiSurface')?.value) || 0;
+            gsiChartY = (sIdx + 0.5) / 6;
+            gsiChartX = (cIdx + 0.5) / 5;
+            lastGSI = getGsiFromChartCoords(gsiChartX, gsiChartY);
+            drawGsiChart();
+            updateGsiDisplay();
+        }
+
+        function syncGsiQuant(which, src) {
+            if (which === 'jcond') {
+                const s = document.getElementById('gsiJcondSlider');
+                const n = document.getElementById('gsiJcondInput');
+                if (src === 'slider') n.value = s.value;
+                else {
+                    const v = clamp(parseFloat(n.value) || 0, 0, 30);
+                    s.value = v;
+                }
+            } else {
+                const s = document.getElementById('gsiRqdSlider');
+                const n = document.getElementById('gsiRqdInput');
+                if (src === 'slider') n.value = s.value;
+                else {
+                    const v = clamp(parseFloat(n.value) || 0, 0, 100);
+                    s.value = v;
+                }
+            }
+            calcGsiQuant();
+        }
+
+        function pullRqdFromQ() {
+            const qRqd = clamp(parseFloat(document.getElementById('qRqdInput')?.value) || 0, 0, 100);
+            document.getElementById('gsiRqdInput').value = qRqd;
+            document.getElementById('gsiRqdSlider').value = qRqd;
+            calcGsiQuant();
+            showToast(`Pulled RQD = ${qRqd}% from Q-System.`);
+        }
+
+        function calcGsiQuant() {
+            const jc = clamp(parseFloat(document.getElementById('gsiJcondInput')?.value) || 0, 0, 30);
+            const rqd = clamp(parseFloat(document.getElementById('gsiRqdInput')?.value) || 0, 0, 100);
+            document.getElementById('gsiJcondChip').textContent = String(jc);
+            document.getElementById('gsiRqdChip').textContent = String(rqd);
+            const gsi = Math.round(clamp(1.5 * jc + rqd / 2, 0, 100));
+            document.getElementById('gsiQuantOut').textContent = String(gsi);
+            if (gsiMode === 'quant') {
+                lastGSI = gsi;
+                updateGsiDisplay();
+            }
+        }
+
+        function updateGsiCorrelations() {
+            const fromRmr = lastRMR > 23 ? Math.round(clamp(lastRMR - 5, 5, 100)) : Math.round(clamp(lastRMR - 5, 5, 100));
+            const fromQ = Math.round(clamp(9 * Math.log(Math.max(0.001, lastQ)) + 44 - 5, 5, 100));
+            const rEl = document.getElementById('gsiFromRmrVal');
+            const qEl = document.getElementById('gsiFromQVal');
+            if (rEl) rEl.textContent = String(fromRmr);
+            if (qEl) qEl.textContent = String(fromQ);
+        }
+
+        function adoptGsiFromRmr() {
+            const val = parseInt(document.getElementById('gsiFromRmrVal')?.textContent) || 55;
+            lastGSI = val;
+            updateGsiDisplay();
+            showToast(`Adopted GSI = ${val} from RMR-89.`);
+        }
+
+        function adoptGsiFromQ() {
+            const val = parseInt(document.getElementById('gsiFromQVal')?.textContent) || 55;
+            lastGSI = val;
+            updateGsiDisplay();
+            showToast(`Adopted GSI = ${val} from Q-System.`);
+        }
+
+        function updateGsiDisplay() {
+            const g = Math.round(clamp(lastGSI, 0, 100));
+            const disp = document.getElementById('gsiValueDisplay');
+            if (disp) disp.textContent = String(g);
+            const bar = document.getElementById('gsiProgressBar');
+            if (bar) bar.style.width = `${g}%`;
+            const fromGsiEl = document.getElementById('corrLiveFromGsi');
+            if (fromGsiEl) {
+                const rmrFromGsi = Math.max(0, Math.min(100, Math.round(g + 5)));
+                const qpFromGsi = formatQ(Math.exp((g - 44) / 9));
+                fromGsiEl.textContent = `RMR ${rmrFromGsi} | Q' ${qpFromGsi}`;
+            }
+
+            let label = '', cls = '', barColor = '', desc = '';
+            if (g >= 75) {
+                label = 'Very Good';
+                cls = 'cls-very-good'; barColor = '#059669';
+                desc = 'Massive to blocky rock mass with fresh, rough surfaces; high strength and stiffness.';
+            } else if (g >= 55) {
+                label = 'Good';
+                cls = 'cls-good'; barColor = '#65a30d';
+                desc = 'Blocky to very blocky structure with slightly weathered, rough discontinuity surfaces.';
+            } else if (g >= 40) {
+                label = 'Fair';
+                cls = 'cls-fair'; barColor = '#d97706';
+                desc = 'Very blocky or disturbed rock mass with moderately weathered, smooth to slightly rough surfaces.';
+            } else if (g >= 25) {
+                label = 'Poor';
+                cls = 'cls-very-poor'; barColor = '#ea580c';
+                desc = 'Disintegrated or laminated rock mass with notable weathering and clay/silt coatings.';
+            } else {
+                label = 'Very Poor';
+                cls = 'cls-ext-poor'; barColor = '#dc2626';
+                desc = 'Heavily sheared/crushed or foliated rock mass; very low strength and high deformability.';
+            }
+        }
+
+        function updateGsiCorrelations() {
+            const fromRmr = lastRMR > 23 ? Math.round(clamp(lastRMR - 5, 5, 100)) : Math.round(clamp(lastRMR - 5, 5, 100));
+            const fromQ = Math.round(clamp(9 * Math.log(Math.max(0.001, lastQ)) + 44 - 5, 5, 100));
+            const rEl = document.getElementById('gsiFromRmrVal');
+            const qEl = document.getElementById('gsiFromQVal');
+            if (rEl) rEl.textContent = String(fromRmr);
+            if (qEl) qEl.textContent = String(fromQ);
+        }
+
+        function adoptGsiFromRmr() {
+            const val = parseInt(document.getElementById('gsiFromRmrVal')?.textContent) || 55;
+            lastGSI = val;
+            updateGsiDisplay();
+            showToast(currentLang === 'tr' ? `RMR-89'dan GSI = ${val} uygulandı.` : `Adopted GSI = ${val} from RMR-89.`);
+        }
+
+        function adoptGsiFromQ() {
+            const val = parseInt(document.getElementById('gsiFromQVal')?.textContent) || 55;
+            lastGSI = val;
+            updateGsiDisplay();
+            showToast(currentLang === 'tr' ? `Q-System'den GSI = ${val} uygulandı.` : `Adopted GSI = ${val} from Q-System.`);
+        }
+
+        function updateGsiDisplay() {
+            const g = Math.round(clamp(lastGSI, 0, 100));
+            const disp = document.getElementById('gsiValueDisplay');
+            if (disp) disp.textContent = String(g);
+            const bar = document.getElementById('gsiProgressBar');
+            if (bar) bar.style.width = `${g}%`;
+            const fromGsiEl = document.getElementById('corrLiveFromGsi');
+            if (fromGsiEl) {
+                const rmrFromGsi = Math.max(0, Math.min(100, Math.round(g + 5)));
+                const qpFromGsi = formatQ(Math.exp((g - 44) / 9));
+                fromGsiEl.textContent = `RMR ${rmrFromGsi} | Q' ${qpFromGsi}`;
+            }
+
+            let label = '', cls = '', barColor = '', desc = '';
+            if (g >= 75) {
+                label = currentLang === 'tr' ? 'Çok İyi (Very Good)' : 'Very Good';
+                cls = 'cls-very-good'; barColor = '#059669';
+                desc = currentLang === 'tr'
+                    ? 'Sağlam veya çok bloklu kaya kütlesi; yüzeyler taze ve pürüzlü. Yüksek dayanım ve deformasyon modülü.'
+                    : 'Massive to blocky rock mass with fresh, rough surfaces; high strength and stiffness.';
+            } else if (g >= 55) {
+                label = currentLang === 'tr' ? 'İyi (Good)' : 'Good';
+                cls = 'cls-good'; barColor = '#65a30d';
+                desc = currentLang === 'tr'
+                    ? 'Bloklu–çok bloklu yapı; hafif bozuşmuş, pürüzlü süreksizlik yüzeyleri.'
+                    : 'Blocky to very blocky structure with slightly weathered, rough discontinuity surfaces.';
+            } else if (g >= 40) {
+                label = currentLang === 'tr' ? 'Orta (Fair)' : 'Fair';
+                cls = 'cls-fair'; barColor = '#d97706';
+                desc = currentLang === 'tr'
+                    ? 'Çok bloklu veya örselenmiş kaya; orta derecede bozuşmuş, düzgün/hafif pürüzlü yüzeyler.'
+                    : 'Very blocky or disturbed rock mass with moderately weathered, smooth to slightly rough surfaces.';
+            } else if (g >= 25) {
+                label = currentLang === 'tr' ? 'Zayıf (Poor)' : 'Poor';
+                cls = 'cls-very-poor'; barColor = '#ea580c';
+                desc = currentLang === 'tr'
+                    ? 'Parçalanmış veya laminalı kaya kütlesi; belirgin bozuşma ve kil/silt kaplamaları.'
+                    : 'Disintegrated or laminated rock mass with notable weathering and clay/silt coatings.';
+            } else {
+                label = currentLang === 'tr' ? 'Çok Zayıf (Very Poor)' : 'Very Poor';
+                cls = 'cls-ext-poor'; barColor = '#dc2626';
+                desc = currentLang === 'tr'
+                    ? 'Yoğun makaslanmış/ezilmiş kaya veya şişen-sıkışan zon; çok düşük dayanım.'
+                    : 'Heavily sheared/crushed or foliated rock mass; very low strength and high deformability.';
+            }
+
+            lastGSIClass = label;
+            const badge = document.getElementById('gsiClassBadge');
+            if (badge) { badge.textContent = label; badge.className = 'badge ' + cls; }
+            if (bar) bar.style.background = barColor;
+            const descEl = document.getElementById('gsiRockDesc');
+            if (descEl) descEl.textContent = desc;
+
+            // Live Hoek-Brown preview using RocLab inputs
+            const mi = parseFloat(document.getElementById('hbMi')?.value) || 10;
+            const D = parseFloat(document.getElementById('hbD')?.value) || 0;
+            const mb = mi * Math.exp((g - 100) / (28 - 14 * D));
+            const s = Math.exp((g - 100) / (9 - 3 * D));
+            const a = 0.5 + (1 / 6) * (Math.exp(-g / 15) - Math.exp(-20 / 3));
+            const mbEl = document.getElementById('gsiHbMb');
+            const sEl = document.getElementById('gsiHbS');
+            const aEl = document.getElementById('gsiHbA');
+            if (mbEl) mbEl.textContent = mb.toFixed(4);
+            if (sEl) sEl.textContent = s.toExponential(2);
+            if (aEl) aEl.textContent = a.toFixed(4);
+
+            updateSummaryStrip();
+        }
+
+        function applyGsiToRocLab(openTab) {
+            const hbGsiEl = document.getElementById('hbGsi');
+            if (hbGsiEl) {
+                hbGsiEl.value = Math.round(clamp(lastGSI, 0, 100));
+                calcHoekBrown();
+                showToast(`Applied GSI = ${hbGsiEl.value} to RocLab!`);
+            }
+            if (openTab) switchTab('rocklab');
+        }
+
+        function drawGsiChart() {
+            const c = document.getElementById('gsiCanvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            const W = c.width, H = c.height;
+            const L = 165, R = 24, T = 72, B = 24;
+            const pw = W - L - R, ph = H - T - B;
+            const dark = isDarkMode();
+
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            const textMain = dark ? '#f8fafc' : '#0f172a';
+            const textMuted = dark ? '#cbd5e1' : '#334155';
+            const borderCol = dark ? '#64748b' : '#334155';
+
+            // 1. Background diagonal color gradient (Top-Left green -> Bottom-Right red)
+            const grad = ctx.createLinearGradient(L, T, L + pw, T + ph);
+            const alpha = dark ? 0.30 : 0.38;
+            grad.addColorStop(0.0, `rgba(16,185,129,${alpha})`);
+            grad.addColorStop(0.42, `rgba(234,179,8,${alpha})`);
+            grad.addColorStop(0.75, `rgba(249,115,22,${alpha})`);
+            grad.addColorStop(1.0, `rgba(220,38,38,${alpha})`);
+            ctx.fillStyle = grad;
+            ctx.fillRect(L, T, pw, ph);
+
+            // 2. Column headers (Surface Conditions)
+            const srfLabels = ['Very Good', 'Good', 'Fair', 'Poor', 'Very Poor'];
+            const srfSub = ['very rough, fresh', 'rough, sl. weath.', 'smooth, mod. weath.', 'slickens., hi. weath.', 'soft clay coating'];
+            const colW = pw / 5;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = textMain;
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText('SURFACE CONDITIONS', L + pw / 2, 22);
+
+            for (let i = 0; i < 5; i++) {
+                const x0 = L + i * colW;
+                ctx.fillStyle = dark ? 'rgba(30,41,59,0.85)' : 'rgba(248,250,252,0.9)';
+                ctx.fillRect(x0, 32, colW, T - 32);
+                ctx.strokeStyle = borderCol; ctx.lineWidth = 1;
+                ctx.strokeRect(x0, 32, colW, T - 32);
+                ctx.fillStyle = textMain; ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(srfLabels[i], x0 + colW / 2, 48);
+                ctx.fillStyle = textMuted; ctx.font = '10px sans-serif';
+                ctx.fillText(srfSub[i], x0 + colW / 2, 62);
+            }
+
+            // 3. Row headers (Structure)
+            const strLabels = ['Intact / Massive', 'Blocky', 'Very Blocky', 'Blocky / Disturbed', 'Disintegrated', 'Laminated / Sheared'];
+            const rowH = ph / 6;
+            ctx.textAlign = 'right';
+            for (let j = 0; j < 6; j++) {
+                const y0 = T + j * rowH;
+                ctx.fillStyle = dark ? 'rgba(30,41,59,0.85)' : 'rgba(248,250,252,0.9)';
+                ctx.fillRect(10, y0, L - 10, rowH);
+                ctx.strokeStyle = borderCol; ctx.lineWidth = 1;
+                ctx.strokeRect(10, y0, L - 10, rowH);
+                ctx.fillStyle = textMain; ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(strLabels[j], L - 10, y0 + rowH / 2 + 4);
+            }
+
+            // 4. Grid lines inside chart
+            ctx.strokeStyle = dark ? 'rgba(148,163,184,0.28)' : 'rgba(15,23,42,0.18)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i < 5; i++) {
+                ctx.beginPath(); ctx.moveTo(L + i * colW, T); ctx.lineTo(L + i * colW, T + ph); ctx.stroke();
+            }
+            for (let j = 1; j < 6; j++) {
+                ctx.beginPath(); ctx.moveTo(L, T + j * rowH); ctx.lineTo(L + pw, T + j * rowH); ctx.stroke();
+            }
+
+            // 5. Diagonal GSI Contour Lines (10..90)
+            ctx.save();
+            ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+            const contours = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = dark ? 'rgba(248,250,252,0.45)' : 'rgba(15,23,42,0.45)';
+            ctx.fillStyle = textMain;
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+
+            contours.forEach(val => {
+                // Solve 96 - 44x - 58y + 11xy = val -> y = (96 - val - 44x) / (58 - 11x)
+                ctx.beginPath();
+                let started = false;
+                let lx = 0, ly = 0, midCount = 0;
+                for (let k = 0; k <= 40; k++) {
+                    const x = k / 40;
+                    const y = (96 - val - 44 * x) / (58 - 11 * x);
+                    const px = L + x * pw;
+                    const py = T + y * ph;
+                    if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+                    if (y >= 0.04 && y <= 0.96 && x >= 0.04 && x <= 0.96) {
+                        lx += px; ly += py; midCount++;
+                    }
+                }
+                ctx.stroke();
+                if (midCount > 0) {
+                    const cx = lx / midCount, cy = ly / midCount;
+                    ctx.fillStyle = dark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.85)';
+                    drawRoundRect(ctx, cx - 12, cy - 8, 24, 16, 4); ctx.fill();
+                    ctx.fillStyle = textMain;
+                    ctx.fillText(String(val), cx, cy + 4);
+                }
+            });
+
+            // 6. Active Crosshair & Marker
+            const mx = L + clamp(gsiChartX, 0, 1) * pw;
+            const my = T + clamp(gsiChartY, 0, 1) * ph;
+            ctx.strokeStyle = dark ? '#f8fafc' : '#0f172a';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(mx, T); ctx.lineTo(mx, T + ph);
+            ctx.moveTo(L, my); ctx.lineTo(L + pw, my);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#6366f1';
+            ctx.beginPath(); ctx.arc(mx, my, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+
+            const tag = `GSI ≈ ${Math.round(lastGSI)}`;
+            ctx.font = 'bold 13px sans-serif';
+            const tw = ctx.measureText(tag).width + 16;
+            const bx = mx + 14 + tw > L + pw ? mx - tw - 14 : mx + 14;
+            const by = my - 28 < T ? my + 12 : my - 28;
+            ctx.fillStyle = '#0f172a';
+            drawRoundRect(ctx, bx, by, tw, 24, 6); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
+            ctx.fillText(tag, bx + 8, by + 16);
+
+            ctx.restore();
+
+            // Outer frame
+            ctx.strokeStyle = borderCol; ctx.lineWidth = 1.6;
+            ctx.strokeRect(L, T, pw, ph);
+            ctx.textAlign = 'left';
+        }
+
+        function handleGsiPointer(e) {
+            const c = document.getElementById('gsiCanvas');
+            if (!c) return;
+            const rect = c.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const scaleX = c.width / rect.width;
+            const scaleY = c.height / rect.height;
+            const cx = (clientX - rect.left) * scaleX;
+            const cy = (clientY - rect.top) * scaleY;
+            const L = 165, R = 24, T = 72, B = 24;
+            const pw = c.width - L - R, ph = c.height - T - B;
+            gsiChartX = clamp((cx - L) / pw, 0, 1);
+            gsiChartY = clamp((cy - T) / ph, 0, 1);
+
+            const sIdx = Math.min(5, Math.floor(gsiChartY * 6));
+            const cIdx = Math.min(4, Math.floor(gsiChartX * 5));
+            const sSel = document.getElementById('gsiStructure');
+            const cSel = document.getElementById('gsiSurface');
+            if (sSel) sSel.value = String(sIdx);
+            if (cSel) cSel.value = String(cIdx);
+
+            lastGSI = getGsiFromChartCoords(gsiChartX, gsiChartY);
+            drawGsiChart();
+            updateGsiDisplay();
+        }
+
+        // ==================== CONVERTERS ====================
+        function convertQtoRMR() {
+            const q = parseFloat(document.getElementById('convQInput').value);
+            const err = document.getElementById('convQError');
+            if (isNaN(q) || q <= 0) {
+                err.classList.remove('hidden');
+                document.getElementById('convQOutBien').textContent = '—';
+                document.getElementById('convQOutBarton').textContent = '—';
+                const gOut = document.getElementById('convQOutGsi');
+                if (gOut) gOut.textContent = '—';
+                return;
+            }
+            err.classList.add('hidden');
+            const bien = Math.max(0, Math.min(100, Math.round(9 * Math.log(q) + 44)));
+            document.getElementById('convQOutBien').textContent = bien;
+            document.getElementById('convQOutBarton').textContent = Math.max(0, Math.min(100, Math.round(15 * Math.log(q) + 50)));
+            const gOut = document.getElementById('convQOutGsi');
+            if (gOut) gOut.textContent = Math.max(0, Math.min(100, bien - 5));
+        }
+
+        function convertRMRtoQ() {
+            let rmr = parseFloat(document.getElementById('convRmrInput').value);
+            if (isNaN(rmr)) rmr = 0;
+            rmr = Math.max(0, Math.min(100, rmr));
+            document.getElementById('convRmrOutBien').textContent = formatQ(Math.exp((rmr - 44) / 9));
+            document.getElementById('convRmrOutBarton').textContent = formatQ(Math.exp((rmr - 50) / 15));
+            const gOut = document.getElementById('convRmrOutGsi');
+            if (gOut) gOut.textContent = Math.max(0, Math.min(100, Math.round(rmr - 5)));
+        }
+
+        function convertGSItoOthers() {
+            let gsi = parseFloat(document.getElementById('convGsiInput')?.value);
+            if (isNaN(gsi)) gsi = 0;
+            gsi = Math.max(0, Math.min(100, gsi));
+            const rmrEl = document.getElementById('convGsiOutRmr');
+            const qpEl = document.getElementById('convGsiOutQp');
+            if (rmrEl) rmrEl.textContent = Math.max(0, Math.min(100, Math.round(gsi + 5)));
+            if (qpEl) qpEl.textContent = formatQ(Math.exp((gsi - 44) / 9));
+        }
+
+        // ==================== FIELD LOG (localStorage) ====================
+        function getLogs() {
+            try { return JSON.parse(safeGetStorage(LOG_KEY)) || []; }
+            catch { return []; }
+        }
+
+        function saveLogEntry() {
+            const entry = {
+                id: Date.now(),
+                date: new Date().toLocaleString('en-US'),
+                project: document.getElementById('logProject').value.trim() || 'Unnamed Site',
+                chainage: document.getElementById('logChainage').value.trim() || '-',
+                rockUnit: document.getElementById('logRockUnit').value.trim() || '-',
+                notes: document.getElementById('logNotes').value.trim() || '',
+                q: formatQ(lastQ),
+                qClass: lastQClass,
+                de: lastDe.toFixed(2),
+                boltL: lastBoltL.toFixed(2),
+                rmr: lastRMR,
+                rmrClass: lastRMRClass,
+                gsi: Math.round(lastGSI),
+                gsiClass: lastGSIClass
+            };
+            const logs = getLogs();
+            logs.unshift(entry);
+            safeSetStorage(LOG_KEY, JSON.stringify(logs));
+            renderLogs();
+            showToast('Entry saved!');
+        }
+
+        function deleteLog(id) {
+            const logs = getLogs().filter(item => item.id !== id);
+            safeSetStorage(LOG_KEY, JSON.stringify(logs));
+            renderLogs();
+            showToast('Entry deleted.');
+        }
+
+        function clearAllLogs() {
+            safeRemoveStorage(LOG_KEY);
+            renderLogs();
+            showToast('All logs cleared.');
+        }
+
+        function renderLogs() {
+            const logs = getLogs();
+            document.getElementById('logCount').textContent = logs.length;
+            const container = document.getElementById('logListContainer');
+            if (logs.length === 0) {
+                container.innerHTML = '<p style="font-size:13px;color:var(--text-muted);text-align:center;margin:12px 0;">No saved records yet.</p>';
+                return;
+            }
+            container.innerHTML = logs.map(item => `
+                <div class="log-item">
+                    <div class="log-top">
+                        <div>
+                            <strong style="font-size:14px;">${item.project}</strong>
+                            <div class="log-meta">${item.chainage} • ${item.rockUnit} • ${item.date}</div>
+                        </div>
+                        <button type="button" class="btn-danger" data-del-id="${item.id}">Del</button>
+                    </div>
+                    <div class="log-scores">
+                        <span class="log-pill">Q = ${item.q} (${item.qClass})</span>
+                        <span class="log-pill">RMR = ${item.rmr} (${item.rmrClass})</span>
+                        <span class="log-pill">GSI = ${item.gsi ?? '-'} (${item.gsiClass ?? '-'})</span>
+                        <span class="log-pill">De = ${item.de} m | L = ${item.boltL} m</span>
+                    </div>
+                    ${item.notes ? `<div class="log-meta" style="margin-top:6px;">${item.notes}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function copyCurrentSummary() {
+            const text = `Geotechnical Summary\nQ-System: Q = ${formatQ(lastQ)} (${lastQClass}) | De = ${lastDe.toFixed(2)} m | Bolt L = ${lastBoltL.toFixed(2)} m\nRMR-89: RMR = ${lastRMR} (${lastRMRClass})\nGSI: GSI = ${Math.round(lastGSI)} (${lastGSIClass})`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Summary copied!');
+        }
+
+        function exportCSV() {
+            const logs = getLogs();
+            if (logs.length === 0) {
+                showToast('No records to export.');
+                return;
+            }
+            const headers = ['Date', 'Project', 'Chainage', 'RockUnit', 'Q', 'Q_Class', 'De_m', 'Bolt_L_m', 'RMR89', 'RMR_Class', 'GSI', 'GSI_Class', 'Notes'];
+            const rows = logs.map(l => headers.map(h => {
+                const map = { Date: l.date, Project: l.project, Chainage: l.chainage, RockUnit: l.rockUnit, Q: l.q, Q_Class: l.qClass, De_m: l.de, Bolt_L_m: l.boltL, RMR89: l.rmr, RMR_Class: l.rmrClass, GSI: l.gsi ?? '', GSI_Class: l.gsiClass ?? '', Notes: l.notes };
+                return `"${String(map[h] || '').replace(/"/g, '""')}"`;
+            }).join(','));
+            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rock_mass_log_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('CSV exported!');
+        }
+
+        function resetCurrent() {
+            document.getElementById('qRqdInput').value = 75;
+            document.getElementById('qRqdSlider').value = 75;
+            document.getElementById('qSpan').value = 10;
+            populateAllSelects();
+            calcQ();
+            calcRMR();
+            showToast('Reset to defaults.');
+        }
+
+        function deleteLog(id) {
+            const logs = getLogs().filter(item => item.id !== id);
+            safeSetStorage(LOG_KEY, JSON.stringify(logs));
+            renderLogs();
+            showToast(currentLang === 'tr' ? 'Kayıt silindi.' : 'Entry deleted.');
+        }
+
+        function clearAllLogs() {
+            safeRemoveStorage(LOG_KEY);
+            renderLogs();
+            showToast(currentLang === 'tr' ? 'Tüm kayıtlar silindi.' : 'All logs cleared.');
+        }
+
+        function renderLogs() {
+            const logs = getLogs();
+            document.getElementById('logCount').textContent = logs.length;
+            const container = document.getElementById('logListContainer');
+            if (logs.length === 0) {
+                container.innerHTML = `<p style="font-size:13px;color:var(--text-muted);text-align:center;margin:12px 0;">${currentLang === 'tr' ? 'Henüz kayıt yok.' : 'No saved records yet.'}</p>`;
+                return;
+            }
+            container.innerHTML = logs.map(item => `
+                <div class="log-item">
+                    <div class="log-top">
+                        <div>
+                            <strong style="font-size:14px;">${item.project}</strong>
+                            <div class="log-meta">${item.chainage} • ${item.rockUnit} • ${item.date}</div>
+                        </div>
+                        <button type="button" class="btn-danger" data-del-id="${item.id}">${currentLang === 'tr' ? 'Sil' : 'Del'}</button>
+                    </div>
+                    <div class="log-scores">
+                        <span class="log-pill">Q = ${item.q} (${item.qClass})</span>
+                        <span class="log-pill">RMR = ${item.rmr} (${item.rmrClass})</span>
+                        <span class="log-pill">GSI = ${item.gsi ?? '-'} (${item.gsiClass ?? '-'})</span>
+                        <span class="log-pill">De = ${item.de} m | L = ${item.boltL} m</span>
+                    </div>
+                    ${item.notes ? `<div class="log-meta" style="margin-top:6px;">${item.notes}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function copyCurrentSummary() {
+            const text = `Geotechnical Summary\nQ-System: Q = ${formatQ(lastQ)} (${lastQClass}) | De = ${lastDe.toFixed(2)} m | Bolt L = ${lastBoltL.toFixed(2)} m\nRMR-89: RMR = ${lastRMR} (${lastRMRClass})\nGSI: GSI = ${Math.round(lastGSI)} (${lastGSIClass})`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(currentLang === 'tr' ? 'Özet kopyalandı!' : 'Summary copied!');
+        }
+
+        function exportCSV() {
+            const logs = getLogs();
+            if (logs.length === 0) {
+                showToast(currentLang === 'tr' ? 'İndirilecek kayıt yok.' : 'No records to export.');
+                return;
+            }
+            const headers = ['Date', 'Project', 'Chainage', 'RockUnit', 'Q', 'Q_Class', 'De_m', 'Bolt_L_m', 'RMR89', 'RMR_Class', 'GSI', 'GSI_Class', 'Notes'];
+            const rows = logs.map(l => headers.map(h => {
+                const map = { Date: l.date, Project: l.project, Chainage: l.chainage, RockUnit: l.rockUnit, Q: l.q, Q_Class: l.qClass, De_m: l.de, Bolt_L_m: l.boltL, RMR89: l.rmr, RMR_Class: l.rmrClass, GSI: l.gsi ?? '', GSI_Class: l.gsiClass ?? '', Notes: l.notes };
+                return `"${String(map[h] || '').replace(/"/g, '""')}"`;
+            }).join(','));
+            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rock_mass_log_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(currentLang === 'tr' ? 'CSV indirildi!' : 'CSV exported!');
+        }
+
+        function resetCurrent() {
+            document.getElementById('qRqdInput').value = 75;
+            document.getElementById('qRqdSlider').value = 75;
+            document.getElementById('qSpan').value = 10;
+            populateAllSelects();
+            calcQ();
+            calcRMR();
+            showToast(currentLang === 'tr' ? 'Varsayılan değerlere dönüldü.' : 'Reset to defaults.');
+        }
+
+        // ==================== ADVANCED ENGINEERING GEOLOGY MODULES ====================
+        const $v = id => Number(document.getElementById(id).value);
+        const rad = d => d * Math.PI / 180;
+        const deg = r => r * 180 / Math.PI;
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            if (typeof ctx.roundRect === 'function') {
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, r);
+                return;
+            }
+            const rads = Array.isArray(r) ? r : [r, r, r, r];
+            const [tl, tr, br, bl] = [rads[0] || 0, rads[1] || 0, rads[2] || 0, rads[3] || 0];
+            ctx.beginPath();
+            ctx.moveTo(x + tl, y);
+            ctx.lineTo(x + w - tr, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+            ctx.lineTo(x + w, y + h - br);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+            ctx.lineTo(x + bl, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+            ctx.lineTo(x, y + tl);
+            ctx.quadraticCurveTo(x, y, x + tl, y);
+            ctx.closePath();
+        }
+
+        const vecPlane = (dd, dip) => {
+            const D = rad(dd), P = rad(dip);
+            return [Math.sin(P) * Math.sin(D), Math.sin(P) * Math.cos(D), Math.cos(P)];
+        };
+        const cross = (a, b) => [
+            a[1] * b[2] - a[2] * b[1],
+            a[2] * b[0] - a[0] * b[2],
+            a[0] * b[1] - a[1] * b[0]
+        ];
+        const norm = v => Math.hypot(...v);
+        const angleDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+        function lineTrendPlunge(v) {
+            let x = v[0], y = v[1], z = v[2];
+            if (z < 0) { x = -x; y = -y; z = -z; }
+            return { trend: (deg(Math.atan2(x, y)) + 360) % 360, plunge: deg(Math.atan2(z, Math.hypot(x, y))) };
+        }
+
+        function buildJointSetInputs() {
+            const host = document.getElementById('jointSetInputs');
+            if (!host || host.dataset.ready) return;
+            host.dataset.ready = '1';
+            const defaults = [
+                { dd: 100, dip: 50, sp: 0.5, per: 3, jr: 2 },
+                { dd: 160, dip: 65, sp: 0.8, per: 2, jr: 1.5 }
+            ];
+            for (let i = 1; i <= 6; i++) {
+                const d = defaults[i - 1] || { dd: '', dip: '', sp: '', per: '', jr: 2 };
+                const w = document.createElement('div');
+                w.className = 'card';
+                w.style.marginTop = '10px';
+                w.innerHTML = `<h3 class="card-title">Joint Set J${i}</h3><div class="grid-2"><div class="field"><label>Dip direction (°)</label><input id="j${i}dd" type="number" min="0" max="360" value="${d.dd}" placeholder="e.g. 135" oninput="calcKinematic()"></div><div class="field"><label>Dip (°)</label><input id="j${i}dip" type="number" min="0" max="90" value="${d.dip}" placeholder="e.g. 65" oninput="calcKinematic()"></div><div class="field"><label>Spacing (m)</label><input id="j${i}sp" type="number" min="0" step="0.01" value="${d.sp}" oninput="calcKinematic()"></div><div class="field"><label>Persistence (m)</label><input id="j${i}per" type="number" min="0" step="0.1" value="${d.per}" oninput="calcKinematic()"></div><div class="field"><label>Joint roughness number Jr</label><input id="j${i}jr" type="number" min="0.5" max="4" step="0.5" value="${d.jr}" oninput="calcKinematic()"></div></div>`;
+                host.appendChild(w);
+            }
+        }
+
+        function validSet(i) {
+            const ddEl = document.getElementById(`j${i}dd`);
+            const dipEl = document.getElementById(`j${i}dip`);
+            if (!ddEl || !dipEl) return null;
+            const ds = ddEl.value, ps = dipEl.value;
+            if (ds === '' || ps === '') return null;
+            const dd = Number(ds), dip = Number(ps);
+            if (!Number.isFinite(dd) || !Number.isFinite(dip) || dd < 0 || dd > 360 || dip < 0 || dip > 90) return null;
+            const spVal = Number(document.getElementById(`j${i}sp`)?.value) || 0;
+            const perVal = Number(document.getElementById(`j${i}per`)?.value) || 0;
+            const jrVal = Number(document.getElementById(`j${i}jr`)?.value) || 0;
+            return { i, dd: dd % 360, dip, sp: spVal, per: perVal, jr: jrVal };
+        }
+
+        function calcKinematic() {
+            buildJointSetInputs();
+            const sdEl = document.getElementById('slDipDir');
+            const slopeEl = document.getElementById('slDip');
+            const phiEl = document.getElementById('jPhi');
+            const tolEl = document.getElementById('kTol');
+            if (!sdEl || !slopeEl || !phiEl || !tolEl) return;
+            const sd = Number(sdEl.value), slopeDip = Number(slopeEl.value), phi = Number(phiEl.value), tol = Number(tolEl.value);
+            const sets = Array.from({ length: 6 }, (_, k) => validSet(k + 1)).filter(Boolean);
+            const out = [], tests = [];
+            if (!sets.length) {
+                const kr = document.getElementById('kinResults');
+                const ks = document.getElementById('kinSummary');
+                if (kr) kr.textContent = 'Enter at least one valid joint set.';
+                if (ks) ks.textContent = 'No valid joint sets entered.';
+                drawStereo([]);
+                return;
+            }
+            const yes = '<b style="color:#dc2626">POTENTIAL</b>', no = '<b style="color:#059669">Not indicated</b>';
+            sets.forEach(a => {
+                const delta = angleDiff(a.dd, sd), planar = delta <= tol && a.dip > phi && a.dip < slopeDip;
+                const toppling = angleDiff(a.dd, (sd + 180) % 360) <= tol && a.dip > (90 - slopeDip + phi);
+                tests.push({ type: 'Planar', id: a.i, ok: planar }, { type: 'Toppling', id: a.i, ok: toppling });
+                out.push(`<p style="margin:6px 0;"><b>J${a.i} (${a.dd.toFixed(0)}/${a.dip.toFixed(0)}°)</b>: ΔDD=${delta.toFixed(1)}°. Planar: ${planar ? yes : no}; Toppling: ${toppling ? yes : no}. Jr=${a.jr || '-'}, s=${a.sp || '-'}m, p=${a.per || '-'}m.</p>`);
+            });
+            let wedgeN = 0, wedgePotential = 0;
+            out.push('<h4 style="margin:10px 0 4px 0;">Wedge intersection assessment</h4>');
+            for (let i = 0; i < sets.length; i++) for (let j = i + 1; j < sets.length; j++) {
+                const A = sets[i], B = sets[j], v = cross(vecPlane(A.dd, A.dip), vecPlane(B.dd, B.dip));
+                if (norm(v) < 1e-8) continue;
+                const l = lineTrendPlunge(v), delta = angleDiff(l.trend, sd), ok = delta <= tol && l.plunge < slopeDip && l.plunge > phi;
+                const fs = Math.tan(rad(phi)) / Math.max(1e-9, Math.tan(rad(l.plunge)));
+                wedgeN++; if (ok) wedgePotential++;
+                out.push(`<p style="margin:4px 0;"><b>J${A.i} ∩ J${B.i}</b>: ${l.trend.toFixed(1)}/${l.plunge.toFixed(1)}°. Wedge: ${ok ? yes : no}. Friction-only index: ${Number.isFinite(fs) ? fs.toFixed(2) : '—'}</p>`);
+            }
+            if (!wedgeN) out.push('<p>Wedge assessment requires at least two non-parallel joint sets.</p>');
+            const planarN = tests.filter(t => t.type === 'Planar' && t.ok).length;
+            const toppleN = tests.filter(t => t.type === 'Toppling' && t.ok).length;
+            const total = planarN + toppleN + wedgePotential;
+            document.getElementById('kinResults').innerHTML = out.join('');
+            document.getElementById('kinSummary').innerHTML = `<b>Automatic interpretation</b><br>${total ? `<b style="color:#dc2626">Potential kinematic release indicated.</b> Flagged ${planarN} planar, ${wedgePotential} wedge, and ${toppleN} toppling case(s).` : '<b style="color:#059669">No kinematic failure mechanism indicated for entered tolerances.</b>'}`;
+            drawStereo(sets);
+        }
+
+        function drawStereo(sets) {
+            const c = document.getElementById('stereoCanvas'); if (!c) return;
+            const x = c.getContext('2d'), W = c.width, H = c.height, cx = W / 2, cy = H / 2, R = 235;
+            const dark = isDarkMode();
+            const txtColor = dark ? '#f8fafc' : '#0f172a';
+            const gridColor = dark ? '#334155' : '#e2e8f0';
+            x.clearRect(0, 0, W, H);
+            x.fillStyle = dark ? '#0f172a' : '#ffffff';
+            x.fillRect(0, 0, W, H);
+            x.strokeStyle = dark ? '#94a3b8' : '#64748b'; x.lineWidth = 2;
+            x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.stroke();
+            for (let az = 0; az < 360; az += 10) {
+                const t = rad(az);
+                x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + R * Math.sin(t), cy - R * Math.cos(t));
+                x.strokeStyle = az % 30 === 0 ? (dark ? '#475569' : '#94a3b8') : gridColor;
+                x.lineWidth = az % 30 === 0 ? 1.2 : 0.6; x.stroke();
+            }
+            for (let p = 10; p < 90; p += 10) {
+                const rr = R * Math.sqrt(1 - Math.cos(rad(p)));
+                x.beginPath(); x.arc(cx, cy, rr, 0, 2 * Math.PI); x.strokeStyle = gridColor; x.lineWidth = 0.7; x.stroke();
+            }
+            const project = v => { let [e, n, d] = v; if (d < 0) { e = -e; n = -n; d = -d; } const pl = deg(Math.atan2(d, Math.hypot(e, n))), tr = (deg(Math.atan2(e, n)) + 360) % 360, r = R * Math.sqrt(1 - Math.cos(rad(pl))), t = rad(tr); return [cx + r * Math.sin(t), cy - r * Math.cos(t)]; };
+            const colors = ['#3b82f6', '#ef4444', '#10b981', '#a855f7', '#f59e0b', '#06b6d4'];
+            sets.forEach((q, k) => {
+                const normal = vecPlane(q.dd, q.dip), ref = Math.abs(normal[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0];
+                let u = cross(normal, ref); u = u.map(v => v / norm(u));
+                const v = cross(normal, u);
+                x.beginPath(); let active = false;
+                for (let n = 0; n <= 720; n++) {
+                    const t = 2 * Math.PI * n / 720;
+                    const pt = [u[0] * Math.cos(t) + v[0] * Math.sin(t), u[1] * Math.cos(t) + v[1] * Math.sin(t), u[2] * Math.cos(t) + v[2] * Math.sin(t)];
+                    if (pt[2] < -1e-8) { active = false; continue; }
+                    const [px, py] = project(pt);
+                    if (!active) { x.moveTo(px, py); active = true; } else x.lineTo(px, py);
+                }
+                x.strokeStyle = colors[k]; x.lineWidth = 3; x.stroke();
+                const pole = project(normal); x.fillStyle = colors[k];
+                x.beginPath(); x.arc(pole[0], pole[1], 6, 0, Math.PI * 2); x.fill();
+                x.font = 'bold 14px sans-serif'; x.fillText(`J${q.i}`, pole[0] + 8, pole[1] - 8);
+            });
+            x.fillStyle = txtColor; x.font = 'bold 17px sans-serif';
+            x.fillText('N', cx - 5, cy - R - 15); x.fillText('S', cx - 5, cy + R + 24);
+            x.fillText('E', cx + R + 14, cy + 5); x.fillText('W', cx - R - 28, cy + 5);
+            x.font = '12px sans-serif'; x.fillText('Great circles = joint planes | dots = poles', 18, H - 18);
+        }
+
+        function copyDiscontinuity() {
+            const sets = Array.from({ length: 6 }, (_, k) => validSet(k + 1)).filter(Boolean);
+            const t = `Discontinuity log\n${sets.map(a => `J${a.i}: ${a.dd}/${a.dip}; spacing ${a.sp} m; persistence ${a.per} m; Jr ${a.jr}`).join('\n')}\nPersistence: ${document.getElementById('dPersistence').value}; Aperture: ${document.getElementById('dAperture').value}; Roughness: ${document.getElementById('dRough').value}; Infilling: ${document.getElementById('dFill').value}; Weathering: ${document.getElementById('dWeather').value}; Water: ${document.getElementById('dWater').value}`;
+            const ta = document.createElement('textarea');
+            ta.value = t;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Discontinuity log copied');
+        }
+
+        function calcHoekBrown() {
+            const u = $v('hbUcs'), mi = $v('hbMi'), g = $v('hbGsi'), D = $v('hbD'), s3max = $v('hbS3');
+            if (!(u > 0 && mi > 0 && s3max > 0)) return;
+            const mb = mi * Math.exp((g - 100) / (28 - 14 * D));
+            const s = Math.exp((g - 100) / (9 - 3 * D));
+            const a = 0.5 + (1 / 6) * (Math.exp(-g / 15) - Math.exp(-20 / 3));
+            const sig3 = s3max / u;
+            const sig1max = s3max + u * Math.pow(mb * sig3 + s, a);
+            const den = (1 + a) * (2 + a) + (6 * a * mb * Math.pow(s + mb * sig3, a - 1)) / ((1 + a) * (2 + a));
+            const sinPhi = (6 * a * mb * Math.pow(s + mb * sig3, a - 1)) / den;
+            const phi = deg(Math.asin(clamp(sinPhi, 0, 0.999)));
+            const coh = (u * ((1 + 2 * a) * s + (1 - a) * mb * sig3) * Math.pow(s + mb * sig3, a - 1)) / ((1 + a) * (2 + a) * Math.sqrt(1 + (6 * a * mb * Math.pow(s + mb * sig3, a - 1)) / ((1 + a) * (2 + a))));
+            const vals = [['mb', mb.toFixed(4)], ['s', s.toExponential(3)], ['a', a.toFixed(4)], ['Equivalent φ', phi.toFixed(1) + '°'], ['Equivalent c', coh.toFixed(3) + ' MPa'], ['σ1 at σ3 max', sig1max.toFixed(2) + ' MPa']];
+            document.getElementById('hbResults').innerHTML = vals.map(v => `<div class="stat-box"><div class="stat-label">${v[0]}</div><div class="stat-value">${v[1]}</div></div>`).join('');
+            drawHB(u, mb, s, a, s3max);
+            updateGsiDisplay();
+        }
+
+        function drawHB(u, mb, s, a, max) {
+            const c = document.getElementById('hbCanvas'); if (!c) return;
+            const x = c.getContext('2d'), W = c.width, H = c.height, L = 55, B = H - 40, plotW = W - 80, plotH = H - 70;
+            const dark = isDarkMode();
+            x.clearRect(0, 0, W, H);
+            x.fillStyle = dark ? '#0f172a' : '#ffffff';
+            x.fillRect(0, 0, W, H);
+            x.strokeStyle = dark ? '#64748b' : '#94a3b8';
+            x.beginPath(); x.moveTo(L, 15); x.lineTo(L, B); x.lineTo(W - 15, B); x.stroke();
+            const ymax = u + max + u * Math.pow(mb * max / u + s, a);
+            x.fillStyle = dark ? '#cbd5e1' : '#64748b'; x.font = '13px sans-serif';
+            x.fillText('σ1 (MPa)', 8, 18); x.fillText('σ3 (MPa)', W - 85, H - 8);
+            x.strokeStyle = '#2563eb'; x.lineWidth = 3;
+            x.beginPath();
+            for (let i = 0; i <= 100; i++) {
+                const q = max * i / 100, y = q + u * Math.pow(mb * q / u + s, a);
+                const px = L + plotW * q / max, py = B - plotH * y / ymax;
+                i ? x.lineTo(px, py) : x.moveTo(px, py);
+            }
+            x.stroke();
+            x.fillStyle = dark ? '#cbd5e1' : '#64748b';
+            x.fillText('Generalized Hoek-Brown envelope', L + 8, 30);
+        }
+
+        function calcLab() {
+            const E = $v('labE'), nu = $v('labNu'), stress = $v('labStress'), dia = $v('labDia'), len = $v('labLen');
+            if (!(E > 0 && dia > 0 && len > 0)) return;
+            const strain = stress / (E * 1000), G = E / (2 * (1 + nu)), K = E / (3 * (1 - 2 * nu));
+            const area = Math.PI * dia * dia / 4, load = stress * area / 1000, disp = strain * len;
+            document.getElementById('labResults').innerHTML = `<b>Calculated elastic parameters</b><br>Axial strain: ${(strain * 100).toFixed(4)} %<br>Shear modulus G: ${G.toFixed(3)} GPa<br>Bulk modulus K: ${K.toFixed(3)} GPa<br>Axial displacement: ${disp.toFixed(3)} mm<br>Estimated axial load: ${load.toFixed(2)} kN (using entered diameter)`;
+        }
+
+        // ==================== BIDIRECTIONAL STRESS MODE & SUPPORT CALC ====================
+        function setStressMode(mode) {
+            stressMode = mode;
+            const btnOb = document.getElementById('stressModeOverburden');
+            const btnDr = document.getElementById('stressModeDirect');
+            if (btnOb) btnOb.classList.toggle('active', mode === 'overburden');
+            if (btnDr) btnDr.classList.toggle('active', mode === 'direct');
+            const svEl = document.getElementById('spSigmaV');
+            const shEl = document.getElementById('spSigmaH');
+            const svChip = document.getElementById('svChip');
+            const shChip = document.getElementById('shChip');
+            if (mode === 'direct') {
+                svEl.classList.add('direct-highlight');
+                shEl.classList.add('direct-highlight');
+                svChip.textContent = 'Input';
+                shChip.textContent = 'Input';
+                onDirectStressInput();
+            } else {
+                svEl.classList.remove('direct-highlight');
+                shEl.classList.remove('direct-highlight');
+                svChip.textContent = 'Calc';
+                shChip.textContent = 'Calc';
+                onOverburdenInput();
+            }
+        }
+
+        function onOverburdenInput() {
+            if (stressMode === 'direct') return;
+            const H = $v('spOver'), gamma = $v('spGamma'), K = $v('spK');
+            const sv = (gamma * H) / 1000;
+            const sh = sv * K;
+            document.getElementById('spSigmaV').value = sv.toFixed(2);
+            document.getElementById('spSigmaH').value = sh.toFixed(2);
+            calcSupport();
+        }
+
+        function onDirectStressInput() {
+            if (stressMode !== 'direct') {
+                setStressMode('direct');
+                return;
+            }
+            const sv = Math.max(0, $v('spSigmaV') || 0);
+            const sh = Math.max(0, $v('spSigmaH') || 0);
+            const gamma = Math.max(1, $v('spGamma') || 27);
+            const K = sv > 0 ? sh / sv : 0;
+            const H = (sv * 1000) / gamma;
+            document.getElementById('spK').value = K.toFixed(2);
+            document.getElementById('spOver').value = Math.round(H);
+            calcSupport();
+        }
+
+        function calcSupport() {
+            const span = $v('spSpan'), H = $v('spOver'), gamma = $v('spGamma'), K = $v('spK');
+            const sv = Math.max(0, $v('spSigmaV') || 0);
+            const sh = Math.max(0, $v('spSigmaH') || 0);
+            const t = $v('spShot'), fc = $v('spFc'), L = $v('spBoltL'), bs = $v('spBoltS'), cap = $v('spBoltCap');
+            const conv = $v('spConv'), Q = $v('spQ'), ESR = $v('spESR');
+            if (!(span > 0 && ESR > 0 && bs > 0 && Q > 0)) return;
+
+            const De = span / ESR;
+            const boltEst = 2 + 0.15 * De;
+            const boltArea = cap / (bs * bs);
+            const shotIndex = (t * fc) / 1000;
+
+            const s1 = Math.max(sv, sh), s3 = Math.min(sv, sh), diff = Math.abs(sh - sv);
+            const regime = K > 1.5 ? 'High Horizontal (K > 1.5)' : K < 0.7 ? 'Low Horizontal (K < 0.7)' : 'Normal';
+            const regimeBadge = document.getElementById('stressRegimeBadge');
+            if (regimeBadge) regimeBadge.textContent = `${regime} (K = ${K.toFixed(2)})`;
+            const sGrid = document.getElementById('stressSummaryGrid');
+            if (sGrid) {
+                sGrid.innerHTML = [
+                    ['Vertical σv', `${sv.toFixed(2)} MPa`],
+                    ['Horizontal σh', `${sh.toFixed(2)} MPa`],
+                    ['Ratio K = σh/σv', K.toFixed(2)],
+                    ['Major σ1', `${s1.toFixed(2)} MPa`],
+                    ['Minor σ3', `${s3.toFixed(2)} MPa`],
+                    ['Diff |σh−σv|', `${diff.toFixed(2)} MPa`]
+                ].map(v => `<div class="stat-box"><div class="stat-label">${v[0]}</div><div class="stat-value">${v[1]}</div></div>`).join('');
+            }
+
+            const bands = [
+                { min: 0, max: 0.1, name: 'Exceptionally poor', bolt: 'Close-spaced bolts + heavy reinforced shotcrete; steel sets/forepoling', shot: 'Thick reinforced shotcrete', spacing: 0.8, thick: 200 },
+                { min: 0.1, max: 1, name: 'Extremely poor', bolt: 'Systematic long bolts with close spacing; consider steel ribs', shot: 'Thick fibre-reinforced shotcrete', spacing: 1.0, thick: 150 },
+                { min: 1, max: 4, name: 'Very poor to poor', bolt: 'Systematic bolts', shot: 'Fibre-reinforced shotcrete; local ribs if needed', spacing: 1.2, thick: 100 },
+                { min: 4, max: 10, name: 'Fair', bolt: 'Systematic bolts', shot: 'Shotcrete as indicated by span and block size', spacing: 1.5, thick: 75 },
+                { min: 10, max: 40, name: 'Good', bolt: 'Spot or systematic bolts depending on wedges', shot: 'Local / thin shotcrete as required', spacing: 2.0, thick: 50 },
+                { min: 40, max: 1001, name: 'Very good to exceptionally good', bolt: 'Generally spot bolts only where structurally required', shot: 'Usually no systematic shotcrete', spacing: 2.5, thick: 0 }
+            ];
+            const band = bands.find(b => Q >= b.min && Q < b.max) || bands[bands.length - 1];
+            const arr = [
+                ['Vertical stress σv', sv.toFixed(2) + ' MPa'],
+                ['Horizontal stress σh', sh.toFixed(2) + ' MPa'],
+                ['Equivalent dim. De', De.toFixed(2) + ' m'],
+                ['Est. bolt length', boltEst.toFixed(2) + ' m'],
+                ['Provided bolt length', L.toFixed(2) + ' m'],
+                ['Bolt load / area', boltArea.toFixed(1) + ' kN/m²'],
+                ['Shotcrete t × fc', shotIndex.toFixed(2) + ' MPa·m'],
+                ['Convergence', conv.toFixed(1) + ' mm'],
+                ['Depth H (equiv.)', Math.round(H) + ' m']
+            ];
+            document.getElementById('supportResults').innerHTML = arr.map(v => `<div class="stat-box"><div class="stat-label">${v[0]}</div><div class="stat-value">${v[1]}</div></div>`).join('');
+            document.getElementById('esrResults').innerHTML = `<b>Automatic Q–ESR interpretation</b><br>Q = ${Q.toFixed(2)} | ESR = ${ESR.toFixed(2)} | Span = ${span.toFixed(2)} m | De = ${De.toFixed(2)} m<br><b>Indicative Q class:</b> ${band.name}<br><b>Rock bolts:</b> ${band.bolt}<br><b>Shotcrete:</b> ${band.shot}<br><b>Indicative band values:</b> bolt spacing ~${band.spacing.toFixed(1)} m; shotcrete thickness ~${band.thick} mm.<br><b>Empirical bolt length:</b> L ≈ 2 + 0.15De = ${boltEst.toFixed(2)} m (${L >= boltEst ? 'at or above' : 'below'} estimate).`;
+
+            drawQDe(Q, De);
+            drawSupportChart(Q, De, sv, sh, K, boltArea, shotIndex, cap);
+        }
+
+        // ==================== OFFICIAL NGI / GRIMSTAD & BARTON (1993/2015) Q-SYSTEM SUPPORT CHART ====================
+        function getQRockClass(Q) {
+            if (Q < 0.01) return { letter: 'G', name: 'Exceptionally poor' };
+            if (Q < 0.1) return { letter: 'F', name: 'Extremely poor' };
+            if (Q < 1) return { letter: 'E', name: 'Very poor' };
+            if (Q < 4) return { letter: 'D', name: 'Poor' };
+            if (Q < 10) return { letter: 'C', name: 'Fair' };
+            if (Q < 40) return { letter: 'B', name: 'Good' };
+            if (Q < 100) return { letter: 'A', name: 'Very good' };
+            if (Q < 400) return { letter: 'A', name: 'Extrem. good' };
+            return { letter: 'A', name: 'Exce. good' };
+        }
+
+        function getQSupportCategory(Q, De) {
+            if (Q >= 400) return 1;
+            if (De < 1.0) return Q >= 4 ? 1 : 2;
+            const logQ = Math.log10(Math.max(0.001, Q));
+            const logDe = Math.log10(Math.max(1, De));
+            if (logDe < 0.35 * logQ + 0.45 && Q >= 1) return 1;
+            if (Q >= 25 && logDe < 0.65 * (logQ - 1.4) + 1.05) return 2;
+            if (Q >= 10 && logDe < 0.55 * logQ + 0.45) return 2;
+            if (logDe < 0.52 * logQ + 0.72) return 3;
+            if (logDe < 0.50 * logQ + 1.02) return 4;
+            if (logDe < 0.48 * logQ + 1.32) return 5;
+            if (logDe < 0.46 * logQ + 1.66) return 6;
+            if (Q >= 0.004 && logDe < 0.44 * logQ + 2.15) return 7;
+            return 8;
+        }
+
+        function drawQDe(Q, De) {
+            const c = document.getElementById('qDeCanvas'); if (!c) return;
+            const ctx = c.getContext('2d');
+            const W = c.width, H = c.height;
+            const L = 74, R = 74, T = 98, B = H - 64;
+            const pw = W - L - R, ph = B - T;
+            const dark = isDarkMode();
+
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+            ctx.fillRect(0, 0, W, H);
+
+            const qMin = 0.001, qMax = 1000;
+            const deMin = 1, deMax = 100;
+            const logQMin = Math.log10(qMin), logQMax = Math.log10(qMax);
+            const logDeMin = Math.log10(deMin), logDeMax = Math.log10(deMax);
+
+            const px = q => L + ((Math.log10(clamp(q, qMin, qMax)) - logQMin) / (logQMax - logQMin)) * pw;
+            const py = de => B - ((Math.log10(clamp(de, deMin, deMax)) - logDeMin) / (logDeMax - logDeMin)) * ph;
+
+            const textMain = dark ? '#f8fafc' : '#0f172a';
+            const textMuted = dark ? '#cbd5e1' : '#334155';
+            const borderCol = dark ? '#64748b' : '#1e293b';
+
+            const bgGrad = ctx.createLinearGradient(L, 0, L + pw, 0);
+            const a = dark ? 0.24 : 0.34;
+            bgGrad.addColorStop(0.00, `rgba(220,38,38,${a})`);
+            bgGrad.addColorStop(0.22, `rgba(234,88,12,${a})`);
+            bgGrad.addColorStop(0.45, `rgba(234,179,8,${a})`);
+            bgGrad.addColorStop(0.68, `rgba(132,204,22,${a})`);
+            bgGrad.addColorStop(1.00, `rgba(34,197,94,${a})`);
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(L, T, pw, ph);
+
+            const titleY = 14, letterY = 36, descY = 58, bandBotY = T;
+            ctx.fillStyle = textMain;
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('ROCK CLASSES', L + pw / 2, 27);
+            ctx.strokeStyle = borderCol;
+            ctx.lineWidth = 1.2;
+            ctx.strokeRect(L, titleY - 2, pw, bandBotY - titleY + 2);
+
+            const classGroups = [
+                { letter: 'G', q0: 0.001, q1: 0.01 },
+                { letter: 'F', q0: 0.01, q1: 0.1 },
+                { letter: 'E', q0: 0.1, q1: 1 },
+                { letter: 'D', q0: 1, q1: 4 },
+                { letter: 'C', q0: 4, q1: 10 },
+                { letter: 'B', q0: 10, q1: 40 },
+                { letter: 'A', q0: 40, q1: 1000 }
+            ];
+            classGroups.forEach(g => {
+                const x0 = px(g.q0), x1 = px(g.q1);
+                ctx.fillStyle = dark ? 'rgba(30,41,59,0.7)' : 'rgba(248,250,252,0.85)';
+                ctx.fillRect(x0, letterY, x1 - x0, descY - letterY);
+                ctx.strokeStyle = borderCol; ctx.lineWidth = 1;
+                ctx.strokeRect(x0, letterY, x1 - x0, descY - letterY);
+                ctx.fillStyle = textMain; ctx.font = 'bold 14px sans-serif';
+                ctx.fillText(g.letter, (x0 + x1) / 2, letterY + 16);
+            });
+
+            const subClasses = [
+                { label: ['Exceptionally', 'poor'], q0: 0.001, q1: 0.01 },
+                { label: ['Extremely', 'poor'], q0: 0.01, q1: 0.1 },
+                { label: ['Very', 'poor'], q0: 0.1, q1: 1 },
+                { label: ['Poor'], q0: 1, q1: 4 },
+                { label: ['Fair'], q0: 4, q1: 10 },
+                { label: ['Good'], q0: 10, q1: 40 },
+                { label: ['Very', 'good'], q0: 40, q1: 100 },
+                { label: ['Extrem.', 'good'], q0: 100, q1: 400 },
+                { label: ['Exce.', 'good'], q0: 400, q1: 1000 }
+            ];
+            subClasses.forEach(sc => {
+                const x0 = px(sc.q0), x1 = px(sc.q1);
+                ctx.fillStyle = dark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.9)';
+                ctx.fillRect(x0, descY, x1 - x0, bandBotY - descY);
+                ctx.strokeStyle = borderCol; ctx.lineWidth = 1;
+                ctx.strokeRect(x0, descY, x1 - x0, bandBotY - descY);
+                ctx.fillStyle = textMain; ctx.font = 'bold 10px sans-serif';
+                if (sc.label.length === 1) {
+                    ctx.fillText(sc.label[0], (x0 + x1) / 2, descY + 24);
+                } else {
+                    ctx.fillText(sc.label[0], (x0 + x1) / 2, descY + 17);
+                    ctx.fillText(sc.label[1], (x0 + x1) / 2, descY + 30);
+                }
+            });
+
+            const majorQ = [0.001, 0.004, 0.01, 0.04, 0.1, 0.4, 1, 4, 10, 40, 100, 1000];
+            const minorQ = [];
+            for (let dec = -3; dec < 3; dec++) {
+                for (let m = 2; m <= 9; m++) minorQ.push(m * Math.pow(10, dec));
+            }
+            ctx.save();
+            ctx.beginPath(); ctx.rect(L, T, pw, ph); ctx.clip();
+
+            ctx.strokeStyle = dark ? 'rgba(148,163,184,0.14)' : 'rgba(15,23,42,0.08)';
+            ctx.lineWidth = 0.7;
+            minorQ.forEach(q => {
+                ctx.beginPath(); ctx.moveTo(px(q), T); ctx.lineTo(px(q), B); ctx.stroke();
+            });
+            for (let dec = 0; dec < 2; dec++) {
+                for (let m = 2; m <= 9; m++) {
+                    const d = m * Math.pow(10, dec);
+                    ctx.beginPath(); ctx.moveTo(L, py(d)); ctx.lineTo(L + pw, py(d)); ctx.stroke();
+                }
+            }
+
+            ctx.strokeStyle = dark ? 'rgba(148,163,184,0.38)' : 'rgba(15,23,42,0.22)';
+            ctx.lineWidth = 1;
+            majorQ.forEach(q => {
+                ctx.beginPath(); ctx.moveTo(px(q), T); ctx.lineTo(px(q), B); ctx.stroke();
+            });
+            [1, 2, 5, 10, 20, 50, 100].forEach(d => {
+                ctx.beginPath(); ctx.moveTo(L, py(d)); ctx.lineTo(L + pw, py(d)); ctx.stroke();
+            });
+
+            [0.01, 0.1, 1, 4, 10, 40, 100, 400].forEach(q => {
+                ctx.strokeStyle = dark ? 'rgba(203,213,225,0.45)' : 'rgba(15,23,42,0.45)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath(); ctx.moveTo(px(q), T); ctx.lineTo(px(q), B); ctx.stroke();
+            });
+
+            const lineCol = dark ? '#f87171' : '#991b1b';
+            ctx.strokeStyle = lineCol;
+            ctx.lineWidth = 2.0;
+
+            const drawCurve = (pts) => {
+                ctx.beginPath();
+                pts.forEach((p, idx) => {
+                    const x = px(p[0]), y = py(p[1]);
+                    if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            };
+
+            drawCurve([[0.001, 14], [0.004, 19], [0.01, 23], [0.04, 30], [0.1, 35], [0.4, 44], [1, 52], [4, 65], [10, 77], [40, 86], [100, 90], [1000, 98]]);
+            drawCurve([[0.1, 1.0], [0.4, 1.65], [1, 2.3], [4, 3.6], [10, 5.2], [40, 8.2], [100, 11.5], [1000, 30]]);
+            drawCurve([[40, 8.2], [100, 42], [100, 90]]);
+            drawCurve([[28, 8], [28, 30], [40, 44], [40, 86]]);
+            drawCurve([[0.3, 1.65], [1, 3.6], [4, 9.5], [10, 19], [28, 42], [40, 54], [40, 86]]);
+            drawCurve([[0.1, 1.6], [0.4, 3.8], [1, 7.5], [4, 18], [10, 34], [25, 62]]);
+            drawCurve([[0.025, 1.0], [0.1, 2.4], [0.4, 6.2], [1, 12], [4, 30], [6, 48]]);
+            drawCurve([[0.004, 1.0], [0.01, 2.1], [0.04, 4.8], [0.1, 9.2], [0.4, 21], [1, 38], [2, 56]]);
+            drawCurve([[0.001, 1.0], [0.004, 3.0], [0.01, 6.0], [0.04, 13], [0.1, 24], [0.4, 44]]);
+
+            const catLabels = [
+                { n: '1', q: 160, d: 4.5, txt: 'Unsupported' },
+                { n: '2', q: 55, d: 17, txt: 'sb' },
+                { n: '3', q: 4.5, d: 6.5, txt: 'Sfr+B' },
+                { n: '4', q: 1.0, d: 6.5, txt: 'Sfr+B' },
+                { n: '5', q: 0.25, d: 6.5, txt: 'Sfr+B' },
+                { n: '6', q: 0.055, d: 6.5, txt: 'Sfr+B' },
+                { n: '7', q: 0.0085, d: 6.5, txt: 'Sfr+RRS+B' },
+                { n: '8', q: 0.0018, d: 6.5, txt: 'CCA*' }
+            ];
+            catLabels.forEach(cl => {
+                const cx = px(cl.q), cy = py(cl.d);
+                ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+                ctx.strokeStyle = lineCol; ctx.lineWidth = 1.6;
+                ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = textMain; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(cl.n, cx, cy + 4);
+                ctx.textAlign = 'left';
+                ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
+                ctx.font = 'bold 10px sans-serif';
+                ctx.fillText(cl.txt, cx + 13, cy + 4);
+            });
+
+            ctx.fillStyle = lineCol;
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText('E = 1000 J', px(0.0015), py(2.0));
+            ctx.fillText('E = 700 J', px(0.011), py(1.8));
+            ctx.fillText('E = 700 J', px(0.045), py(1.6));
+
+            ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
+            ctx.font = 'italic bold 11px sans-serif';
+            ctx.fillText('Bolt spacing in shotcreted area', px(0.006), py(39));
+            ctx.fillText('Bolt spacing in unshotcreted area', px(1.5), py(1.55));
+
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            [[0.008, 25, '1.0 m'], [0.04, 34, '1.2 m'], [0.1, 41, '1.3 m'], [0.4, 52, '1.5 m'], [1, 61, '1.7 m'], [4, 75, '2.1 m'], [10, 88, '2.3 m'], [25, 92, '2.5 m']].forEach(s => {
+                ctx.fillText(s[2], px(s[0]), py(s[1]));
+            });
+            [[0.4, 1.32, '1.0 m'], [1, 1.82, '1.3 m'], [4, 2.75, '1.6 m'], [10, 4.0, '2.0 m'], [40, 6.2, '3.0 m'], [100, 8.8, '4.0 m']].forEach(s => {
+                ctx.fillText(s[2], px(s[0]), py(s[1]));
+            });
+
+            const curX = px(Q);
+            const curY = py(De);
+            ctx.strokeStyle = dark ? '#f8fafc' : '#0f172a';
+            ctx.lineWidth = 1.7;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(curX, T); ctx.lineTo(curX, B);
+            ctx.moveTo(L, curY); ctx.lineTo(L + pw, curY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(curX, curY, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+
+            const rc = getQRockClass(Q);
+            const cat = getQSupportCategory(Q, De);
+            const txt = `Q=${Q < 0.01 ? Q.toExponential(2) : Q.toFixed(2)}, De=${De.toFixed(2)}m | Class ${rc.letter} | Cat ${cat}`;
+            ctx.font = 'bold 12px sans-serif';
+            const tw = ctx.measureText(txt).width + 16;
+            const bx = curX + 14 + tw > L + pw ? curX - tw - 14 : curX + 14;
+            const by = curY - 30 < T ? curY + 12 : curY - 30;
+            ctx.fillStyle = dark ? '#020617' : '#0f172a';
+            drawRoundRect(ctx, bx, by, tw, 25, 6); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'left';
+            ctx.fillText(txt, bx + 8, by + 17);
+
+            ctx.restore();
+
+            ctx.strokeStyle = borderCol;
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(L, T, pw, ph);
+
+            ctx.fillStyle = textMuted;
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'center';
+            majorQ.forEach(q => {
+                ctx.fillText(String(q), px(q), B + 18);
+            });
+
+            ctx.textAlign = 'right';
+            [1, 2, 5, 10, 20, 50, 100].forEach(d => {
+                ctx.fillText(String(d), L - 8, py(d) + 4);
+            });
+
+            ctx.textAlign = 'left';
+            [[1.5, 1.5], [2.4, 2.4], [3, 3.0], [5, 5.0], [7, 7.0], [11, 11.0], [20, 20.0]].forEach(bl => {
+                const equivDe = (bl[0] - 2) / 0.15;
+                let yPos = py(clamp(equivDe, 1, 100));
+                if (bl[0] === 1.5) yPos = py(1.65);
+                if (bl[0] === 2.4) yPos = py(3.2);
+                if (bl[0] === 3) yPos = py(7.0);
+                if (bl[0] === 5) yPos = py(19.0);
+                if (bl[0] === 7) yPos = py(33.0);
+                if (bl[0] === 11) yPos = py(56.0);
+                if (bl[0] === 20) yPos = py(96.0);
+                ctx.fillText(String(bl[0]), L + pw + 8, yPos + 4);
+            });
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = textMain;
+            ctx.font = 'bold 13px sans-serif';
+            ctx.fillText('Rock mass quality  Q = (RQD / Jn) × (Jr / Ja) × (Jw / SRF)', L + pw / 2, H - 16);
+
+            ctx.save();
+            ctx.translate(22, T + ph / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('Span or height in m / ESR  (De)', 0, 0);
+            ctx.restore();
+
+            ctx.save();
+            ctx.translate(W - 18, T + ph / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.fillText('Bolt length in m for ESR = 1', 0, 0);
+            ctx.restore();
+
+            ctx.textAlign = 'left';
+        }
+
+        function drawSupportChart(Q, De, sv, sh, K, boltArea, shotIndex, boltCap) {
+            const c = document.getElementById('supportCanvas'); if (!c) return;
+            const ctx = c.getContext('2d');
+            const W = c.width, H = c.height;
+            const dark = isDarkMode();
+
+            const bg = dark ? '#0f172a' : '#ffffff';
+            const cardBg = dark ? '#1e293b' : '#f8fafc';
+            const border = dark ? '#334155' : '#cbd5e1';
+            const textMain = dark ? '#f8fafc' : '#0f172a';
+            const textMuted = dark ? '#94a3b8' : '#475569';
+
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+            ctx.fillStyle = cardBg; ctx.strokeStyle = border; ctx.lineWidth = 1.2;
+            drawRoundRect(ctx, 18, 18, 355, 200, 12); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = textMain; ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('Bolt Support Pressure (kN/m²)', 34, 42);
+
+            const estDemand = clamp(200 * Math.pow(Math.max(0.001, Q), -1 / 3), 10, 600);
+            const maxBar = Math.max(boltArea, estDemand, 100) * 1.15;
+
+            const drawHBar = (label, val, y, color, unit) => {
+                ctx.fillStyle = textMuted; ctx.font = '12px sans-serif';
+                ctx.fillText(label, 34, y - 6);
+                ctx.fillStyle = dark ? '#0f172a' : '#e2e8f0';
+                drawRoundRect(ctx, 34, y, 250, 22, 6); ctx.fill();
+                const bw = Math.max(4, (val / maxBar) * 250);
+                ctx.fillStyle = color;
+                drawRoundRect(ctx, 34, y, bw, 22, 6); ctx.fill();
+                ctx.fillStyle = textMain; ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(`${val.toFixed(1)} ${unit}`, 292, y + 15);
+            };
+            drawHBar('Provided Bolt Pressure (Cap / S²)', boltArea, 82, '#10b981', 'kN/m²');
+            drawHBar('Est. Q-Demand (200·Q⁻¹/³)', estDemand, 140, '#f59e0b', 'kPa');
+
+            const status = boltArea >= estDemand ? 'ADEQUATE SCREENING' : 'REVIEW SPACING / CAPACITY';
+            ctx.fillStyle = boltArea >= estDemand ? '#10b981' : '#ef4444';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(`Status: ${status}`, 34, 198);
+
+            ctx.fillStyle = cardBg; ctx.strokeStyle = border;
+            drawRoundRect(ctx, 388, 18, 354, 200, 12); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = textMain; ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('Shotcrete Strength Index (t × fc)', 404, 42);
+
+            const gcx = 565, gcy = 158, gr = 74;
+            const maxIdx = 10;
+            const frac = clamp(shotIndex / maxIdx, 0, 1);
+
+            ctx.lineWidth = 18; ctx.lineCap = 'round';
+            ctx.strokeStyle = dark ? '#334155' : '#e2e8f0';
+            ctx.beginPath(); ctx.arc(gcx, gcy, gr, Math.PI, 2 * Math.PI); ctx.stroke();
+
+            ctx.strokeStyle = frac > 0.6 ? '#10b981' : frac > 0.3 ? '#3b82f6' : '#f59e0b';
+            ctx.beginPath(); ctx.arc(gcx, gcy, gr, Math.PI, Math.PI + frac * Math.PI); ctx.stroke();
+            ctx.lineCap = 'butt';
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = textMain; ctx.font = 'bold 26px sans-serif';
+            ctx.fillText(shotIndex.toFixed(2), gcx, gcy - 8);
+            ctx.fillStyle = textMuted; ctx.font = '12px sans-serif';
+            ctx.fillText('MPa · m (scale 0 – 10)', gcx, gcy + 16);
+            ctx.fillText(`Provided Bolt Cap: ${boltCap.toFixed(0)} kN`, gcx, gcy + 40);
+            ctx.textAlign = 'left';
+
+            ctx.fillStyle = cardBg; ctx.strokeStyle = border;
+            drawRoundRect(ctx, 18, 236, 724, 224, 12); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = textMain; ctx.font = 'bold 14px sans-serif';
+            ctx.fillText(`In-Situ Stress Profile: σv vs σh  (K = σh/σv = ${K.toFixed(2)})`, 34, 262);
+
+            const sMax = Math.max(sv, sh, 1) * 1.25;
+            const bxL = 120, byT = 290, bwTot = 590, bhTot = 126;
+            ctx.strokeStyle = border; ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(bxL, byT); ctx.lineTo(bxL, byT + bhTot); ctx.lineTo(bxL + bwTot, byT + bhTot);
+            ctx.stroke();
+
+            ctx.fillStyle = textMuted; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+            for (let i = 0; i <= 4; i++) {
+                const v = (sMax * i) / 4;
+                const yy = byT + bhTot - (i / 4) * bhTot;
+                ctx.fillText(`${v.toFixed(1)}`, bxL - 8, yy + 4);
+                ctx.strokeStyle = dark ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.08)';
+                ctx.beginPath(); ctx.moveTo(bxL, yy); ctx.lineTo(bxL + bwTot, yy); ctx.stroke();
+            }
+            ctx.textAlign = 'center';
+
+            const bars = [
+                { label: 'Vertical Stress (σv)', val: sv, color: '#2563eb' },
+                { label: 'Horizontal Stress (σh)', val: sh, color: '#10b981' },
+                { label: 'Diff. Stress |σh−σv|', val: Math.abs(sh - sv), color: '#f59e0b' }
+            ];
+            const slotW = bwTot / bars.length;
+            bars.forEach((b, i) => {
+                const barW = 86;
+                const cx = bxL + slotW * i + slotW / 2;
+                const bh = Math.max(2, (b.val / sMax) * bhTot);
+                ctx.fillStyle = b.color;
+                drawRoundRect(ctx, cx - barW / 2, byT + bhTot - bh, barW, bh, [8, 8, 0, 0]); ctx.fill();
+                ctx.fillStyle = textMain; ctx.font = 'bold 13px sans-serif';
+                ctx.fillText(`${b.val.toFixed(2)} MPa`, cx, byT + bhTot - bh - 7);
+                ctx.fillStyle = textMuted; ctx.font = '12px sans-serif';
+                ctx.fillText(b.label, cx, byT + bhTot + 20);
+            });
+            ctx.textAlign = 'left';
+        }
+
+        function compareSupport() {
+            document.getElementById('supportCompare').innerHTML = `<b>Existing:</b> ${document.getElementById('supExisting').value}<br><b>Proposed:</b> ${document.getElementById('supProposed').value}<br><br>Compare thickness, bolt capacity, spacing, rib section capacity, installation sequence and deformation compatibility in a project-specific design.`;
+        }
+
+        // ==================== INIT ====================
+        function bindAllEvents() {
+            const nav = document.querySelector('.bottom-nav');
+            if (nav) {
+                const handleNav = (e) => {
+                    const btn = e.target.closest('.nav-item');
+                    if (!btn || !btn.id || !btn.id.startsWith('nav-')) return;
+                    e.preventDefault();
+                    switchTab(btn.id.replace('nav-', ''));
+                };
+                nav.addEventListener('click', handleNav);
+            }
+
+            document.getElementById('themeBtn')?.addEventListener('click', toggleTheme);
+            document.getElementById('resetBtn')?.addEventListener('click', resetCurrent);
+
+            document.getElementById('r4ModeQuick')?.addEventListener('click', () => setR4Mode('quick'));
+            document.getElementById('r4ModeDetail')?.addEventListener('click', () => setR4Mode('detail'));
+
+            document.getElementById('stressModeOverburden')?.addEventListener('click', () => setStressMode('overburden'));
+            document.getElementById('stressModeDirect')?.addEventListener('click', () => setStressMode('direct'));
+
+            document.getElementById('saveLogBtn')?.addEventListener('click', saveLogEntry);
+            document.getElementById('exportCsvBtn')?.addEventListener('click', exportCSV);
+            document.getElementById('copySummaryBtn')?.addEventListener('click', copyCurrentSummary);
+            document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+            document.getElementById('clearLogsBtn')?.addEventListener('click', clearAllLogs);
+
+            document.getElementById('logListContainer')?.addEventListener('click', (e) => {
+                const delBtn = e.target.closest('[data-del-id]');
+                if (delBtn) deleteLog(Number(delBtn.getAttribute('data-del-id')));
+            });
+
+            // GSI Canvas interactive pointer events (mouse + touch)
+            const gsiCanvas = document.getElementById('gsiCanvas');
+            if (gsiCanvas) {
+                gsiCanvas.addEventListener('mousedown', (e) => { gsiDragging = true; handleGsiPointer(e); });
+                window.addEventListener('mousemove', (e) => { if (gsiDragging) handleGsiPointer(e); });
+                window.addEventListener('mouseup', () => { gsiDragging = false; });
+
+                gsiCanvas.addEventListener('touchstart', (e) => { gsiDragging = true; handleGsiPointer(e); e.preventDefault(); }, { passive: false });
+                gsiCanvas.addEventListener('touchmove', (e) => { if (gsiDragging) { handleGsiPointer(e); e.preventDefault(); } }, { passive: false });
+                gsiCanvas.addEventListener('touchend', () => { gsiDragging = false; });
+            }
+        }
+
+        function initApp() {
+            try {
+                const savedTheme = safeGetStorage('geotech_theme');
+                if (savedTheme === 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    const tb = document.getElementById('themeBtn');
+                    if (tb) tb.textContent = '🌙';
+                }
+                bindAllEvents();
+                populateAllSelects();
+                buildJointSetInputs();
+                calcQ();
+                calcRMR();
+                updateGsiCorrelations();
+                updateGsiDisplay();
+                drawGsiChart();
+                convertQtoRMR();
+                convertRMRtoQ();
+                convertGSItoOthers();
+                renderLogs();
+                calcKinematic();
+                calcHoekBrown();
+                calcLab();
+                setStressMode('overburden');
+            } catch (err) {
+                showToast('Init error: ' + err.message);
+            }
+        }
+
+        window.addEventListener('error', (e) => {
+            showToast('JS Error: ' + (e.message || 'Check input'));
+        });
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
