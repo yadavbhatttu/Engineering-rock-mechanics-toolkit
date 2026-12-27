@@ -1,1 +1,1 @@
-# Ebgineering_rock-mechanics-toolkit
+# Engineering rock mechanics toolkit
